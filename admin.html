@@ -8,7 +8,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #f3f7f4; color: #13221a; padding: 14px; }
     .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .top { background: #0f5c34; color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .top { background: #0f5c34; color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .top a { color: #fde68a; font-size: 13px; text-decoration: none; font-weight: 700; }
     .panel { background: #fff; border: 1px solid #d7e5dc; border-radius: 14px; padding: 16px; }
     h2 { font-size: 17px; color: #0f5c34; margin-bottom: 10px; }
@@ -16,94 +16,184 @@
     input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
     button { background: #0f5c34; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
     .btn-del { background: #b91c1c; padding: 5px 9px; font-size: 12px; }
+    .btn-out { background: #1e293b; padding: 6px 12px; font-size: 12px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
     .msg { font-size: 12px; color: #0f5c34; min-height: 16px; margin-top: 4px; }
+    .err { color: #b91c1c; }
+    .login-box { max-width: 400px; margin: 40px auto; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="top">
-      <div><strong>GreenBowl 21 Admin Console</strong></div>
-      <a href="index.html">View Live Storefront &rarr;</a>
-    </div>
-
-    <!-- ORDERS -->
-    <div class="panel">
-      <h2>Recent Orders</h2>
-      <div id="ordersList">Loading...</div>
-    </div>
-
-    <!-- MENU ITEMS -->
-    <div class="panel">
-      <h2>Add Menu Product</h2>
-      <form id="menuForm">
-        <input id="mName" placeholder="Product Name (e.g. Jollof Protein Bowl)" required />
-        <input id="mCat" placeholder="Category (Bowls, Drinks, Add-ons, Bundles)" required />
-        <input id="mPrice" type="number" placeholder="Price in Naira (e.g. 3000)" required />
-        <button type="submit">Add Product</button>
+    <!-- LOGIN GATE -->
+    <div class="panel login-box" id="loginPanel">
+      <h2>Admin Sign In — GreenBowl 21</h2>
+      <form id="loginForm">
+        <input id="loginEmail" type="email" placeholder="Admin email" required />
+        <input id="loginPass" type="password" placeholder="Password" required />
+        <button type="submit">Sign In</button>
       </form>
-      <div class="msg" id="menuMsg"></div>
-      <div id="menuList"></div>
+      <div class="msg err" id="loginErr"></div>
     </div>
 
-    <!-- MEDIA UPLOAD -->
-    <div class="panel">
-      <h2>Upload Hub Proof Photo / Video</h2>
-      <form id="mediaForm">
-        <input id="medTitle" placeholder="Title (e.g. Campus 21 Morning Prep)" required />
-        <select id="medType">
-          <option value="photo">Photo</option>
-          <option value="video">Video (MP4 or YouTube link)</option>
-        </select>
-        <input id="medFile" type="file" accept="image/*,video/*" />
-        <input id="medUrl" placeholder="OR paste direct YouTube / image / video URL" />
-        <input id="medCap" placeholder="Short caption" />
-        <button type="submit">Publish Proof Media</button>
-      </form>
-      <div class="msg" id="medMsg"></div>
-      <div id="mediaList"></div>
-    </div>
+    <!-- PROTECTED DASHBOARD -->
+    <div id="dashboard" style="display:none; flex-direction:column; gap:16px;">
+      <div class="top">
+        <div>
+          <strong>GreenBowl 21 Admin Console</strong>
+          <div id="adminEmail" style="font-size:12px; color:#d1fae5;"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <a href="index.html">Storefront &rarr;</a>
+          <button class="btn-out" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
 
-    <!-- TESTIMONIALS -->
-    <div class="panel">
-      <h2>Add Customer Testimonial</h2>
-      <form id="testForm">
-        <input id="tName" placeholder="Customer Name" required />
-        <input id="tLoc" placeholder="Location / Hostel" />
-        <textarea id="tQuote" rows="2" placeholder="What did they say?" required></textarea>
-        <button type="submit">Publish Testimonial</button>
-      </form>
-      <div class="msg" id="testMsg"></div>
-      <div id="testList"></div>
-    </div>
+      <div class="panel">
+        <h2>Recent Orders</h2>
+        <div id="ordersList">Loading...</div>
+      </div>
 
-    <!-- PRESS RELEASES -->
-    <div class="panel">
-      <h2>Add Press Release / Announcement</h2>
-      <form id="pressForm">
-        <input id="pHead" placeholder="Headline" required />
-        <textarea id="pSum" rows="2" placeholder="Short summary" required></textarea>
-        <input id="pDate" type="date" />
-        <button type="submit">Publish Press Release</button>
-      </form>
-      <div class="msg" id="pressMsg"></div>
-      <div id="pressList"></div>
+      <div class="panel">
+        <h2>Add Menu Product</h2>
+        <form id="menuForm">
+          <input id="mName" placeholder="Product Name (e.g. Grilled Chicken &amp; Bites)" required />
+          <input id="mCat" placeholder="Category (Bowls, Grill &amp; Bites, Drinks, Bundles)" required />
+          <input id="mPrice" type="number" placeholder="Price in Naira (e.g. 3000)" required />
+          <button type="submit">Add Product</button>
+        </form>
+        <div class="msg" id="menuMsg"></div>
+        <div id="menuList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Upload Hub Proof Photo / Video</h2>
+        <form id="mediaForm">
+          <input id="medTitle" placeholder="Title (e.g. Ilesa Grill &amp; Bites Setup)" required />
+          <select id="medType">
+            <option value="photo">Photo</option>
+            <option value="video">Video (MP4 or YouTube link)</option>
+          </select>
+          <input id="medFile" type="file" accept="image/*,video/*" />
+          <input id="medUrl" placeholder="OR paste direct YouTube / image / video URL" />
+          <input id="medCap" placeholder="Short caption" />
+          <button type="submit">Publish Proof Media</button>
+        </form>
+        <div class="msg" id="medMsg"></div>
+        <div id="mediaList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Add Customer Testimonial</h2>
+        <form id="testForm">
+          <input id="tName" placeholder="Customer Name" required />
+          <input id="tLoc" placeholder="Location (e.g. Ace Eateries, Ilesa)" />
+          <textarea id="tQuote" rows="2" placeholder="What did they say?" required></textarea>
+          <button type="submit">Publish Testimonial</button>
+        </form>
+        <div class="msg" id="testMsg"></div>
+        <div id="testList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Add Press Release / Announcement</h2>
+        <form id="pressForm">
+          <input id="pHead" placeholder="Headline" required />
+          <textarea id="pSum" rows="2" placeholder="Short summary" required></textarea>
+          <input id="pDate" type="date" />
+          <button type="submit">Publish Press Release</button>
+        </form>
+        <div class="msg" id="pressMsg"></div>
+        <div id="pressList"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" };
+    const SUPABASE_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    const SESSION_KEY = "gb21_admin_session";
     const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
+    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+
+    function authHeaders(contentType = "application/json") {
+      const h = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${session.access_token}`
+      };
+      if (contentType) h["Content-Type"] = contentType;
+      return h;
+    }
+
+    function showDashboard() {
+      document.getElementById("loginPanel").style.display = "none";
+      document.getElementById("dashboard").style.display = "flex";
+      document.getElementById("adminEmail").textContent = session?.user?.email || "Authenticated";
+      loadAll();
+    }
+
+    function showLogin(errMsg = "") {
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loginPanel").style.display = "block";
+      document.getElementById("loginErr").textContent = errMsg;
+    }
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "Signing in...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPass").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          showLogin(data.error_description || data.msg || "Invalid email or password.");
+          return;
+        }
+        session = data;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        showDashboard();
+      } catch (_) {
+        showLogin("Network error — try again.");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => showLogin();
+
+    async function safeFetch(url, opts = {}) {
+      const res = await fetch(url, opts);
+      if (res.status === 401 || res.status === 403) {
+        showLogin("Session expired — please sign in again.");
+        return null;
+      }
+      return res;
+    }
+
     async function loadAll() {
+      const h = authHeaders();
+      const [oRes, mRes, medRes, tRes, pRes] = await Promise.all([
+        safeFetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=20`, { headers: h }),
+        safeFetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers: h }),
+        safeFetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers: h }),
+        safeFetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers: h }),
+        safeFetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&order=published_date.desc`, { headers: h })
+      ]);
+      if (!oRes) return;
+
       const [o, m, med, t, p] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=15`, { headers: h }).then(r => r.json()).catch(() => []),
-        fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers: h }).then(r => r.json()).catch(() => []),
-        fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers: h }).then(r => r.json()).catch(() => []),
-        fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers: h }).then(r => r.json()).catch(() => []),
-        fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&order=published_date.desc`, { headers: h }).then(r => r.json()).catch(() => [])
+        oRes.json().catch(() => []),
+        mRes ? mRes.json().catch(() => []) : [],
+        medRes ? medRes.json().catch(() => []) : [],
+        tRes ? tRes.json().catch(() => []) : [],
+        pRes ? pRes.json().catch(() => []) : []
       ]);
 
       document.getElementById("ordersList").innerHTML = o.length ? o.map(x =>
@@ -128,15 +218,15 @@
     }
 
     async function delRow(table, id) {
-      await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method: "DELETE", headers: h });
+      await safeFetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method: "DELETE", headers: authHeaders() });
       loadAll();
     }
 
     document.getElementById("menuForm").onsubmit = async (e) => {
       e.preventDefault();
       const id = "gb-" + Date.now();
-      await fetch(`${SUPABASE_URL}/rest/v1/menu_items`, {
-        method: "POST", headers: h,
+      await safeFetch(`${SUPABASE_URL}/rest/v1/menu_items`, {
+        method: "POST", headers: authHeaders(),
         body: JSON.stringify({ id, name: mName.value.trim(), category: mCat.value.trim(), price: Number(mPrice.value), active: true })
       });
       e.target.reset(); menuMsg.textContent = "Product added!"; loadAll();
@@ -148,17 +238,17 @@
       const file = medFile.files[0];
       if (file) {
         const path = `${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
-        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/greenbowl-media/${path}`, {
+        const up = await safeFetch(`${SUPABASE_URL}/storage/v1/object/greenbowl-media/${path}`, {
           method: "POST",
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": file.type },
+          headers: authHeaders(file.type || "application/octet-stream"),
           body: file
         });
-        if (!up.ok) { medMsg.textContent = "Storage upload failed — check bucket policies."; return; }
+        if (!up || !up.ok) { medMsg.textContent = "Upload failed — check storage bucket."; return; }
         url = `${SUPABASE_URL}/storage/v1/object/public/greenbowl-media/${path}`;
       }
       if (!url) { medMsg.textContent = "Choose a file or paste a URL."; return; }
-      await fetch(`${SUPABASE_URL}/rest/v1/media_updates`, {
-        method: "POST", headers: h,
+      await safeFetch(`${SUPABASE_URL}/rest/v1/media_updates`, {
+        method: "POST", headers: authHeaders(),
         body: JSON.stringify({ title: medTitle.value.trim(), media_type: medType.value, media_url: url, caption: medCap.value.trim(), active: true })
       });
       e.target.reset(); medMsg.textContent = "Published!"; loadAll();
@@ -166,8 +256,8 @@
 
     document.getElementById("testForm").onsubmit = async (e) => {
       e.preventDefault();
-      await fetch(`${SUPABASE_URL}/rest/v1/testimonials`, {
-        method: "POST", headers: h,
+      await safeFetch(`${SUPABASE_URL}/rest/v1/testimonials`, {
+        method: "POST", headers: authHeaders(),
         body: JSON.stringify({ author_name: tName.value.trim(), location: tLoc.value.trim(), quote: tQuote.value.trim(), active: true })
       });
       e.target.reset(); testMsg.textContent = "Testimonial added!"; loadAll();
@@ -175,14 +265,14 @@
 
     document.getElementById("pressForm").onsubmit = async (e) => {
       e.preventDefault();
-      await fetch(`${SUPABASE_URL}/rest/v1/press_releases`, {
-        method: "POST", headers: h,
+      await safeFetch(`${SUPABASE_URL}/rest/v1/press_releases`, {
+        method: "POST", headers: authHeaders(),
         body: JSON.stringify({ headline: pHead.value.trim(), summary: pSum.value.trim(), published_date: pDate.value || new Date().toISOString().slice(0,10), active: true })
       });
       e.target.reset(); pressMsg.textContent = "Press release published!"; loadAll();
     };
 
-    loadAll();
+    if (session && session.access_token) showDashboard();
   </script>
 </body>
 </html>
