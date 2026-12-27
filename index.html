@@ -3,276 +3,536 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreenBowl 21 — Admin Console</title>
+  <title>GreenBowl 21 — Ordering Assistant &amp; Hub</title>
   <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --ink: #13221a;
+      --muted: #52665b;
+      --green: #0f5c34;
+      --green-2: #198754;
+      --gold: #f59e0b;
+      --wa: #25d366;
+      --border: #d7e5dc;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f7f4; color: #13221a; padding: 14px; }
-    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .top { background: #0f5c34; color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .top a { color: #fde68a; font-size: 13px; text-decoration: none; font-weight: 700; }
-    .panel { background: #fff; border: 1px solid #d7e5dc; border-radius: 14px; padding: 16px; }
-    h2 { font-size: 17px; color: #0f5c34; margin-bottom: 10px; }
-    form { display: grid; gap: 8px; margin-bottom: 12px; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    button { background: #0f5c34; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
-    .btn-del { background: #b91c1c; padding: 5px 9px; font-size: 12px; }
-    .btn-out { background: #1e293b; padding: 6px 12px; font-size: 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
-    .msg { font-size: 12px; color: #0f5c34; min-height: 16px; margin-top: 4px; }
-    .err { color: #b91c1c; }
-    .login-box { max-width: 400px; margin: 40px auto; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .app {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08);
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--green), #123b2a);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 { font-size: 18px; }
+    .topbar small { color: #ccebd9; display: block; font-size: 12px; }
+    .mode-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.95fr;
+      min-height: 520px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .chat-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: #fafdfb;
+    }
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 390px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+    .msg.bot { background: #e9f4ed; color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--green); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .cats {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: #f4f9f6;
+      color: var(--green);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .composer input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn-send { background: var(--green-2); color: #fff; }
+    .btn-speak { background: #13221a; color: #fff; }
+    .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 6px; }
+    .order-col { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fcfefd;
+    }
+    .menu-item strong { font-size: 13px; display: block; }
+    .menu-item span { font-size: 12px; color: var(--muted); }
+    .add-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cart-box { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cart-row { display: flex; justify-content: space-between; font-size: 13px; }
+    .order-col input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .btn-checkout { width: 100%; background: var(--green); color: #fff; padding: 11px; font-size: 14px; }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .section h2 {
+      font-size: 18px;
+      color: var(--green);
+      margin-bottom: 12px;
+      border-left: 4px solid var(--gold);
+      padding-left: 10px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card img, .card video {
+      width: 100%;
+      border-radius: 8px;
+      max-height: 220px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      background: #0f172a;
+    }
+    .card iframe {
+      width: 100%;
+      height: 190px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0 14px;
+    }
+    .footer a { color: var(--green); font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- LOGIN GATE -->
-    <div class="panel login-box" id="loginPanel">
-      <h2>Admin Sign In — GreenBowl 21</h2>
-      <form id="loginForm">
-        <input id="loginEmail" type="email" placeholder="Admin email" required />
-        <input id="loginPass" type="password" placeholder="Password" required />
-        <button type="submit">Sign In</button>
-      </form>
-      <div class="msg err" id="loginErr"></div>
+    <!-- ORDERING ASSISTANT -->
+    <div class="app">
+      <div class="topbar">
+        <div>
+          <h1>GreenBowl 21 Assistant</h1>
+          <small>Campus 21 &bull; Mesxent Global Ventures (RC: 8916513)</small>
+        </div>
+        <span class="mode-pill" id="modeBadge">Connecting...</span>
+      </div>
+
+      <div class="grid">
+        <div class="chat-col">
+          <div class="messages" id="messages"></div>
+          <div class="cats" id="cats"></div>
+          <form class="composer" id="chatForm">
+            <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order..." autocomplete="off" />
+            <button class="btn btn-send" type="submit">Send</button>
+            <button class="btn btn-speak" type="button" id="speakBtn">Speak</button>
+          </form>
+        </div>
+
+        <div class="order-col">
+          <div>
+            <strong style="font-size:14px;">Quick Menu</strong>
+            <div class="menu-list" id="menuList"></div>
+          </div>
+
+          <div class="cart-box">
+            <strong style="font-size:14px;">Your Bowl Order</strong>
+            <div id="cartItems"><span class="muted">No items added yet.</span></div>
+            <div class="cart-row"><strong>Total</strong><strong id="cartTotal">₦0</strong></div>
+            <input id="custName" type="text" placeholder="Your name or hostel/department" />
+            <input id="custPhone" type="tel" placeholder="WhatsApp number (e.g. 080...)" />
+            <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order</button>
+            <a class="btn btn-wa" id="waReceiptBtn" href="#" target="_blank" rel="noopener" style="display:none;">
+              Send Order Confirmation on WhatsApp
+            </a>
+            <div class="status" id="statusText"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- PROTECTED DASHBOARD -->
-    <div id="dashboard" style="display:none; flex-direction:column; gap:16px;">
-      <div class="top">
-        <div>
-          <strong>GreenBowl 21 Admin Console</strong>
-          <div id="adminEmail" style="font-size:12px; color:#d1fae5;"></div>
-        </div>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <a href="index.html">Storefront &rarr;</a>
-          <button class="btn-out" id="logoutBtn" type="button">Sign Out</button>
-        </div>
+    <!-- LIVE HUB OPERATIONS VIDEO & PROOF PHOTOS -->
+    <section class="section">
+      <h2>Live Hub Operations &amp; Proof Photos</h2>
+      <div class="cards" id="mediaGrid">
+        <div class="card"><span class="muted">No hub photos or videos uploaded yet. Add them anytime from your Admin Console.</span></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <h2>Recent Orders</h2>
-        <div id="ordersList">Loading...</div>
+    <!-- TESTIMONIALS -->
+    <section class="section">
+      <h2>Customer Testimonials</h2>
+      <div class="cards" id="testimonialGrid">
+        <div class="card"><span class="muted">Customer reviews will appear here as soon as you add them in your Admin Console.</span></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <h2>Add Menu Product</h2>
-        <form id="menuForm">
-          <input id="mName" placeholder="Product Name (e.g. Grilled Chicken &amp; Bites)" required />
-          <input id="mCat" placeholder="Category (Bowls, Grill &amp; Bites, Drinks, Bundles)" required />
-          <input id="mPrice" type="number" placeholder="Price in Naira (e.g. 3000)" required />
-          <button type="submit">Add Product</button>
-        </form>
-        <div class="msg" id="menuMsg"></div>
-        <div id="menuList"></div>
+    <!-- PRESS RELEASES -->
+    <section class="section">
+      <h2>Press Releases &amp; Campus Updates</h2>
+      <div class="cards" id="pressGrid">
+        <div class="card"><span class="muted">Official GreenBowl 21 announcements will appear here.</span></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <h2>Upload Hub Proof Photo / Video</h2>
-        <form id="mediaForm">
-          <input id="medTitle" placeholder="Title (e.g. Ilesa Grill &amp; Bites Setup)" required />
-          <select id="medType">
-            <option value="photo">Photo</option>
-            <option value="video">Video (MP4 or YouTube link)</option>
-          </select>
-          <input id="medFile" type="file" accept="image/*,video/*" />
-          <input id="medUrl" placeholder="OR paste direct YouTube / image / video URL" />
-          <input id="medCap" placeholder="Short caption" />
-          <button type="submit">Publish Proof Media</button>
-        </form>
-        <div class="msg" id="medMsg"></div>
-        <div id="mediaList"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Add Customer Testimonial</h2>
-        <form id="testForm">
-          <input id="tName" placeholder="Customer Name" required />
-          <input id="tLoc" placeholder="Location (e.g. Ace Eateries, Ilesa)" />
-          <textarea id="tQuote" rows="2" placeholder="What did they say?" required></textarea>
-          <button type="submit">Publish Testimonial</button>
-        </form>
-        <div class="msg" id="testMsg"></div>
-        <div id="testList"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Add Press Release / Announcement</h2>
-        <form id="pressForm">
-          <input id="pHead" placeholder="Headline" required />
-          <textarea id="pSum" rows="2" placeholder="Short summary" required></textarea>
-          <input id="pDate" type="date" />
-          <button type="submit">Publish Press Release</button>
-        </form>
-        <div class="msg" id="pressMsg"></div>
-        <div id="pressList"></div>
-      </div>
+    <div class="footer">
+      GreenBowl 21 by Mesxent Global Ventures &bull;
+      <a href="admin.html">Open Admin Console</a>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    const SESSION_KEY = "gb21_admin_session";
+    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    const WHATSAPP_DISPATCH_NUMBER = ""; // Optional: add e.g. "2348012345678"
+
+    const FALLBACK_MENU = [
+      { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
+      { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
+      { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
+      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 },
+      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
+    ];
+
+    let menu = [...FALLBACK_MENU];
+    let activeCategory = "All";
+    const cart = new Map();
+
+    const headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+    };
     const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
-    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    const messagesEl = document.getElementById("messages");
+    const catsEl = document.getElementById("cats");
+    const menuListEl = document.getElementById("menuList");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const statusTextEl = document.getElementById("statusText");
+    const modeBadgeEl = document.getElementById("modeBadge");
+    const waReceiptBtn = document.getElementById("waReceiptBtn");
 
-    function authHeaders(contentType = "application/json") {
-      const h = {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${session.access_token}`
-      };
-      if (contentType) h["Content-Type"] = contentType;
-      return h;
+    function addMsg(text, sender = "bot") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function showDashboard() {
-      document.getElementById("loginPanel").style.display = "none";
-      document.getElementById("dashboard").style.display = "flex";
-      document.getElementById("adminEmail").textContent = session?.user?.email || "Authenticated";
-      loadAll();
+    function renderCategories() {
+      const cats = ["All", ...new Set(menu.map((m) => m.category))];
+      catsEl.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
+          addMsg(`Showing ${cat} options.`, "bot");
+        };
+        catsEl.appendChild(btn);
+      });
     }
 
-    function showLogin(errMsg = "") {
-      session = null;
-      localStorage.removeItem(SESSION_KEY);
-      document.getElementById("dashboard").style.display = "none";
-      document.getElementById("loginPanel").style.display = "block";
-      document.getElementById("loginErr").textContent = errMsg;
+    function renderMenu() {
+      const filtered = activeCategory === "All" ? menu : menu.filter((m) => m.category === activeCategory);
+      menuListEl.innerHTML = "";
+      filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category} &bull; ${fmt(item.price)}</span></div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "add-btn";
+        btn.textContent = "+ Add";
+        btn.onclick = () => addToCart(item);
+        row.appendChild(btn);
+        menuListEl.appendChild(row);
+      });
     }
 
-    document.getElementById("loginForm").onsubmit = async (e) => {
-      e.preventDefault();
-      document.getElementById("loginErr").textContent = "Signing in...";
+    function addToCart(item) {
+      const existing = cart.get(item.id) || { ...item, qty: 0 };
+      existing.qty += 1;
+      cart.set(item.id, existing);
+      renderCart();
+      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`, "bot");
+    }
+
+    function renderCart() {
+      if (!cart.size) {
+        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
+        cartTotalEl.textContent = "₦0";
+        return;
+      }
+      let total = 0;
+      cartItemsEl.innerHTML = "";
+      cart.forEach((item) => {
+        total += item.price * item.qty;
+        const div = document.createElement("div");
+        div.className = "cart-row";
+        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
+        cartItemsEl.appendChild(div);
+      });
+      cartTotalEl.textContent = fmt(total);
+    }
+
+    function replyToText(text) {
+      const q = text.toLowerCase();
+      if (q.includes("menu") || q.includes("price") || q.includes("bowl")) {
+        addMsg(`Today's GreenBowl 21 menu:\n${menu.map((m) => `• ${m.name} — ${fmt(m.price)}`).join("\n")}`);
+      } else if (q.includes("total") || q.includes("cart")) {
+        addMsg(`Current bowl total is ${cartTotalEl.textContent}.`);
+      } else if (q.includes("delivery") || q.includes("campus") || q.includes("ibadan")) {
+        addMsg("We deliver to Campus 21 pickup points and scheduled Ibadan drop-offs.");
+      } else {
+        const match = menu.find((m) => q.includes(m.name.toLowerCase().split(" ")[0]));
+        if (match) addToCart(match);
+        else addMsg("Try typing 'menu', tapping a category above, or clicking '+ Add' on any bowl.");
+      }
+    }
+
+    async function loadLiveData() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-          method: "POST",
-          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("loginEmail").value.trim(),
-            password: document.getElementById("loginPass").value
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.access_token) {
-          showLogin(data.error_description || data.msg || "Invalid email or password.");
-          return;
+        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true&order=name.asc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&active=eq.true&order=published_date.desc`, { headers })
+        ]);
+
+        if (menuRes.ok) {
+          const rows = await menuRes.json();
+          if (Array.isArray(rows) && rows.length) {
+            menu = rows;
+            modeBadgeEl.textContent = "Live Supabase Menu";
+            renderCategories();
+            renderMenu();
+          } else {
+            modeBadgeEl.textContent = "Connected (Empty Menu)";
+          }
+        } else {
+          modeBadgeEl.textContent = "Demo Menu Mode";
         }
-        session = data;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        showDashboard();
+
+        if (mediaRes.ok) {
+          const media = await mediaRes.json();
+          const grid = document.getElementById("mediaGrid");
+          if (media.length) {
+            grid.innerHTML = media.map((m) => {
+              let embed = `<img src="${m.media_url}" alt="${m.title}" loading="lazy" />`;
+              if (m.media_type === "video") {
+                if (m.media_url.includes("youtube.com") || m.media_url.includes("youtu.be")) {
+                  const idMatch = m.media_url.match(/(?:v=|youtu\.be\/)([^&?]+)/);
+                  const ytId = idMatch ? idMatch[1] : "";
+                  embed = `<iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>`;
+                } else {
+                  embed = `<video src="${m.media_url}" controls playsinline></video>`;
+                }
+              }
+              return `<div class="card">${embed}<strong>${m.title}</strong><p class="muted">${m.caption || ""}</p></div>`;
+            }).join("");
+          }
+        }
+
+        if (testRes.ok) {
+          const tests = await testRes.json();
+          const grid = document.getElementById("testimonialGrid");
+          if (tests.length) {
+            grid.innerHTML = tests.map((t) =>
+              `<div class="card"><p style="font-size:14px;margin-bottom:8px;">&ldquo;${t.quote}&rdquo;</p><strong>${t.author_name}</strong><div class="muted">${t.location || ""}</div></div>`
+            ).join("");
+          }
+        }
+
+        if (pressRes.ok) {
+          const press = await pressRes.json();
+          const grid = document.getElementById("pressGrid");
+          if (press.length) {
+            grid.innerHTML = press.map((p) =>
+              `<div class="card"><small class="muted">${p.published_date || ""}</small><strong style="display:block;margin:4px 0;">${p.headline}</strong><p class="muted">${p.summary}</p></div>`
+            ).join("");
+          }
+        }
       } catch (_) {
-        showLogin("Network error — try again.");
+        modeBadgeEl.textContent = "Demo Menu Mode";
       }
-    };
-
-    document.getElementById("logoutBtn").onclick = () => showLogin();
-
-    async function safeFetch(url, opts = {}) {
-      const res = await fetch(url, opts);
-      if (res.status === 401 || res.status === 403) {
-        showLogin("Session expired — please sign in again.");
-        return null;
-      }
-      return res;
     }
 
-    async function loadAll() {
-      const h = authHeaders();
-      const [oRes, mRes, medRes, tRes, pRes] = await Promise.all([
-        safeFetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=20`, { headers: h }),
-        safeFetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers: h }),
-        safeFetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers: h }),
-        safeFetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers: h }),
-        safeFetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&order=published_date.desc`, { headers: h })
-      ]);
-      if (!oRes) return;
-
-      const [o, m, med, t, p] = await Promise.all([
-        oRes.json().catch(() => []),
-        mRes ? mRes.json().catch(() => []) : [],
-        medRes ? medRes.json().catch(() => []) : [],
-        tRes ? tRes.json().catch(() => []) : [],
-        pRes ? pRes.json().catch(() => []) : []
-      ]);
-
-      document.getElementById("ordersList").innerHTML = o.length ? o.map(x =>
-        `<div class="row"><div><strong>${x.customer_name}</strong> (${x.customer_phone})<br>${fmt(x.total)} &bull; ${x.status || "pending"}</div></div>`
-      ).join("") : "No orders yet.";
-
-      document.getElementById("menuList").innerHTML = m.map(x =>
-        `<div class="row"><div><strong>${x.name}</strong> &bull; ${x.category} &bull; ${fmt(x.price)}</div><button class="btn-del" onclick="delRow('menu_items','${x.id}')">Delete</button></div>`
-      ).join("");
-
-      document.getElementById("mediaList").innerHTML = med.map(x =>
-        `<div class="row"><div><strong>${x.title}</strong> (${x.media_type})</div><button class="btn-del" onclick="delRow('media_updates','${x.id}')">Delete</button></div>`
-      ).join("");
-
-      document.getElementById("testList").innerHTML = t.map(x =>
-        `<div class="row"><div><strong>${x.author_name}</strong>: &ldquo;${x.quote}&rdquo;</div><button class="btn-del" onclick="delRow('testimonials','${x.id}')">Delete</button></div>`
-      ).join("");
-
-      document.getElementById("pressList").innerHTML = p.map(x =>
-        `<div class="row"><div><strong>${x.headline}</strong> (${x.published_date || ""})</div><button class="btn-del" onclick="delRow('press_releases','${x.id}')">Delete</button></div>`
-      ).join("");
-    }
-
-    async function delRow(table, id) {
-      await safeFetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method: "DELETE", headers: authHeaders() });
-      loadAll();
-    }
-
-    document.getElementById("menuForm").onsubmit = async (e) => {
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const id = "gb-" + Date.now();
-      await safeFetch(`${SUPABASE_URL}/rest/v1/menu_items`, {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ id, name: mName.value.trim(), category: mCat.value.trim(), price: Number(mPrice.value), active: true })
-      });
-      e.target.reset(); menuMsg.textContent = "Product added!"; loadAll();
-    };
+      const val = document.getElementById("chatInput").value.trim();
+      if (!val) return;
+      addMsg(val, "user");
+      document.getElementById("chatInput").value = "";
+      replyToText(val);
+    });
 
-    document.getElementById("mediaForm").onsubmit = async (e) => {
-      e.preventDefault();
-      let url = medUrl.value.trim();
-      const file = medFile.files[0];
-      if (file) {
-        const path = `${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
-        const up = await safeFetch(`${SUPABASE_URL}/storage/v1/object/greenbowl-media/${path}`, {
+    document.getElementById("checkoutBtn").addEventListener("click", async () => {
+      if (!cart.size) { statusTextEl.textContent = "Add at least one item first."; return; }
+      const customer_name = document.getElementById("custName").value.trim();
+      const customer_phone = document.getElementById("custPhone").value.trim();
+      if (!customer_name || !customer_phone) { statusTextEl.textContent = "Enter your name/location and WhatsApp number."; return; }
+
+      const items = Array.from(cart.values());
+      const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const summary = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
+      const waText = encodeURIComponent(`GreenBowl 21 Order\nName: ${customer_name}\nPhone: ${customer_phone}\nItems: ${summary}\nTotal: ${fmt(total)}`);
+      waReceiptBtn.href = WHATSAPP_DISPATCH_NUMBER ? `https://wa.me/${WHATSAPP_DISPATCH_NUMBER}?text=${waText}` : `https://wa.me/?text=${waText}`;
+      waReceiptBtn.style.display = "block";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
           method: "POST",
-          headers: authHeaders(file.type || "application/octet-stream"),
-          body: file
+          headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ customer_name, customer_phone, total, items, source: "greenbowl21_web", status: "pending" })
         });
-        if (!up || !up.ok) { medMsg.textContent = "Upload failed — check storage bucket."; return; }
-        url = `${SUPABASE_URL}/storage/v1/object/public/greenbowl-media/${path}`;
+        if (!res.ok) throw new Error("Save failed");
+        const saved = await res.json();
+        const ref = (saved?.[0]?.id || "LIVE").toString().slice(0, 8);
+        statusTextEl.textContent = `Order saved (#${ref})!`;
+        addMsg(`Order confirmed (#${ref}) for ${customer_name} — Total ${fmt(total)}.`);
+        cart.clear();
+        renderCart();
+      } catch (_) {
+        statusTextEl.textContent = "Order prepared — tap WhatsApp below to confirm.";
       }
-      if (!url) { medMsg.textContent = "Choose a file or paste a URL."; return; }
-      await safeFetch(`${SUPABASE_URL}/rest/v1/media_updates`, {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ title: medTitle.value.trim(), media_type: medType.value, media_url: url, caption: medCap.value.trim(), active: true })
-      });
-      e.target.reset(); medMsg.textContent = "Published!"; loadAll();
-    };
+    });
 
-    document.getElementById("testForm").onsubmit = async (e) => {
-      e.preventDefault();
-      await safeFetch(`${SUPABASE_URL}/rest/v1/testimonials`, {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ author_name: tName.value.trim(), location: tLoc.value.trim(), quote: tQuote.value.trim(), active: true })
-      });
-      e.target.reset(); testMsg.textContent = "Testimonial added!"; loadAll();
-    };
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      if (!SpeechRecognition) { statusTextEl.textContent = "Use text or quick-add buttons on this browser."; return; }
+      const rec = new SpeechRecognition();
+      rec.lang = "en-NG";
+      statusTextEl.textContent = "Listening...";
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        document.getElementById("chatInput").value = transcript;
+        statusTextEl.textContent = `Heard: "${transcript}"`;
+      };
+      rec.onerror = () => { statusTextEl.textContent = "Voice capture unavailable."; };
+      rec.start();
+    });
 
-    document.getElementById("pressForm").onsubmit = async (e) => {
-      e.preventDefault();
-      await safeFetch(`${SUPABASE_URL}/rest/v1/press_releases`, {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ headline: pHead.value.trim(), summary: pSum.value.trim(), published_date: pDate.value || new Date().toISOString().slice(0,10), active: true })
-      });
-      e.target.reset(); pressMsg.textContent = "Press release published!"; loadAll();
-    };
-
-    if (session && session.access_token) showDashboard();
+    addMsg("Welcome to GreenBowl 21! Tap a category below, click + Add on any bowl, or type your order.");
+    renderCategories();
+    renderMenu();
+    loadLiveData();
   </script>
 </body>
 </html>
