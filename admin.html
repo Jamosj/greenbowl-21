@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBowl 21 — Admin Console</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f3f7f4; color: #13221a; padding: 14px; }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .top { background: #0f5c34; color: #fff; padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .top a { color: #fde68a; font-size: 13px; text-decoration: none; font-weight: 700; }
+    .panel { background: #fff; border: 1px solid #d7e5dc; border-radius: 14px; padding: 16px; }
+    h2 { font-size: 17px; color: #0f5c34; margin-bottom: 10px; }
+    form { display: grid; gap: 8px; margin-bottom: 12px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { background: #0f5c34; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #b91c1c; padding: 5px 9px; font-size: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .msg { font-size: 12px; color: #0f5c34; min-height: 16px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div><strong>GreenBowl 21 Admin Console</strong></div>
+      <a href="index.html">View Live Storefront &rarr;</a>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="panel">
+      <h2>Recent Orders</h2>
+      <div id="ordersList">Loading...</div>
+    </div>
+
+    <!-- MENU ITEMS -->
+    <div class="panel">
+      <h2>Add Menu Product</h2>
+      <form id="menuForm">
+        <input id="mName" placeholder="Product Name (e.g. Jollof Protein Bowl)" required />
+        <input id="mCat" placeholder="Category (Bowls, Drinks, Add-ons, Bundles)" required />
+        <input id="mPrice" type="number" placeholder="Price in Naira (e.g. 3000)" required />
+        <button type="submit">Add Product</button>
+      </form>
+      <div class="msg" id="menuMsg"></div>
+      <div id="menuList"></div>
+    </div>
+
+    <!-- MEDIA UPLOAD -->
+    <div class="panel">
+      <h2>Upload Hub Proof Photo / Video</h2>
+      <form id="mediaForm">
+        <input id="medTitle" placeholder="Title (e.g. Campus 21 Morning Prep)" required />
+        <select id="medType">
+          <option value="photo">Photo</option>
+          <option value="video">Video (MP4 or YouTube link)</option>
+        </select>
+        <input id="medFile" type="file" accept="image/*,video/*" />
+        <input id="medUrl" placeholder="OR paste direct YouTube / image / video URL" />
+        <input id="medCap" placeholder="Short caption" />
+        <button type="submit">Publish Proof Media</button>
+      </form>
+      <div class="msg" id="medMsg"></div>
+      <div id="mediaList"></div>
+    </div>
+
+    <!-- TESTIMONIALS -->
+    <div class="panel">
+      <h2>Add Customer Testimonial</h2>
+      <form id="testForm">
+        <input id="tName" placeholder="Customer Name" required />
+        <input id="tLoc" placeholder="Location / Hostel" />
+        <textarea id="tQuote" rows="2" placeholder="What did they say?" required></textarea>
+        <button type="submit">Publish Testimonial</button>
+      </form>
+      <div class="msg" id="testMsg"></div>
+      <div id="testList"></div>
+    </div>
+
+    <!-- PRESS RELEASES -->
+    <div class="panel">
+      <h2>Add Press Release / Announcement</h2>
+      <form id="pressForm">
+        <input id="pHead" placeholder="Headline" required />
+        <textarea id="pSum" rows="2" placeholder="Short summary" required></textarea>
+        <input id="pDate" type="date" />
+        <button type="submit">Publish Press Release</button>
+      </form>
+      <div class="msg" id="pressMsg"></div>
+      <div id="pressList"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    const h = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" };
+    const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+
+    async function loadAll() {
+      const [o, m, med, t, p] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=15`, { headers: h }).then(r => r.json()).catch(() => []),
+        fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers: h }).then(r => r.json()).catch(() => []),
+        fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers: h }).then(r => r.json()).catch(() => []),
+        fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers: h }).then(r => r.json()).catch(() => []),
+        fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&order=published_date.desc`, { headers: h }).then(r => r.json()).catch(() => [])
+      ]);
+
+      document.getElementById("ordersList").innerHTML = o.length ? o.map(x =>
+        `<div class="row"><div><strong>${x.customer_name}</strong> (${x.customer_phone})<br>${fmt(x.total)} &bull; ${x.status || "pending"}</div></div>`
+      ).join("") : "No orders yet.";
+
+      document.getElementById("menuList").innerHTML = m.map(x =>
+        `<div class="row"><div><strong>${x.name}</strong> &bull; ${x.category} &bull; ${fmt(x.price)}</div><button class="btn-del" onclick="delRow('menu_items','${x.id}')">Delete</button></div>`
+      ).join("");
+
+      document.getElementById("mediaList").innerHTML = med.map(x =>
+        `<div class="row"><div><strong>${x.title}</strong> (${x.media_type})</div><button class="btn-del" onclick="delRow('media_updates','${x.id}')">Delete</button></div>`
+      ).join("");
+
+      document.getElementById("testList").innerHTML = t.map(x =>
+        `<div class="row"><div><strong>${x.author_name}</strong>: &ldquo;${x.quote}&rdquo;</div><button class="btn-del" onclick="delRow('testimonials','${x.id}')">Delete</button></div>`
+      ).join("");
+
+      document.getElementById("pressList").innerHTML = p.map(x =>
+        `<div class="row"><div><strong>${x.headline}</strong> (${x.published_date || ""})</div><button class="btn-del" onclick="delRow('press_releases','${x.id}')">Delete</button></div>`
+      ).join("");
+    }
+
+    async function delRow(table, id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, { method: "DELETE", headers: h });
+      loadAll();
+    }
+
+    document.getElementById("menuForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = "gb-" + Date.now();
+      await fetch(`${SUPABASE_URL}/rest/v1/menu_items`, {
+        method: "POST", headers: h,
+        body: JSON.stringify({ id, name: mName.value.trim(), category: mCat.value.trim(), price: Number(mPrice.value), active: true })
+      });
+      e.target.reset(); menuMsg.textContent = "Product added!"; loadAll();
+    };
+
+    document.getElementById("mediaForm").onsubmit = async (e) => {
+      e.preventDefault();
+      let url = medUrl.value.trim();
+      const file = medFile.files[0];
+      if (file) {
+        const path = `${Date.now()}-${file.name.replace(/\s+/g, "_")}`;
+        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/greenbowl-media/${path}`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": file.type },
+          body: file
+        });
+        if (!up.ok) { medMsg.textContent = "Storage upload failed — check bucket policies."; return; }
+        url = `${SUPABASE_URL}/storage/v1/object/public/greenbowl-media/${path}`;
+      }
+      if (!url) { medMsg.textContent = "Choose a file or paste a URL."; return; }
+      await fetch(`${SUPABASE_URL}/rest/v1/media_updates`, {
+        method: "POST", headers: h,
+        body: JSON.stringify({ title: medTitle.value.trim(), media_type: medType.value, media_url: url, caption: medCap.value.trim(), active: true })
+      });
+      e.target.reset(); medMsg.textContent = "Published!"; loadAll();
+    };
+
+    document.getElementById("testForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch(`${SUPABASE_URL}/rest/v1/testimonials`, {
+        method: "POST", headers: h,
+        body: JSON.stringify({ author_name: tName.value.trim(), location: tLoc.value.trim(), quote: tQuote.value.trim(), active: true })
+      });
+      e.target.reset(); testMsg.textContent = "Testimonial added!"; loadAll();
+    };
+
+    document.getElementById("pressForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch(`${SUPABASE_URL}/rest/v1/press_releases`, {
+        method: "POST", headers: h,
+        body: JSON.stringify({ headline: pHead.value.trim(), summary: pSum.value.trim(), published_date: pDate.value || new Date().toISOString().slice(0,10), active: true })
+      });
+      e.target.reset(); pressMsg.textContent = "Press release published!"; loadAll();
+    };
+
+    loadAll();
+  </script>
+</body>
+</html>
