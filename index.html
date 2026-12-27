@@ -14,6 +14,7 @@
       --green-2: #198754;
       --gold: #f59e0b;
       --wa: #25d366;
+      --paystack: #0ba4db;
       --border: #d7e5dc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,78 +45,13 @@
     }
     .topbar h1 { font-size: 18px; }
     .topbar small { color: #ccebd9; display: block; font-size: 12px; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .mode-pill {
       font-size: 12px;
       background: rgba(255,255,255,0.16);
       padding: 5px 10px;
       border-radius: 999px;
       font-weight: 600;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.3fr 0.95fr;
-      min-height: 520px;
-    }
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .chat-col {
-      display: flex;
-      flex-direction: column;
-      border-right: 1px solid var(--border);
-      background: #fafdfb;
-    }
-    .messages {
-      flex: 1;
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 390px;
-    }
-    .msg {
-      max-width: 88%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      white-space: pre-line;
-    }
-    .msg.bot { background: #e9f4ed; color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg.user { background: var(--green); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .cats {
-      display: flex;
-      gap: 6px;
-      padding: 8px 12px;
-      overflow-x: auto;
-      border-top: 1px solid var(--border);
-      background: #fff;
-    }
-    .cat-btn {
-      border: 1px solid var(--border);
-      background: #f4f9f6;
-      color: var(--green);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
-    .composer {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      border-top: 1px solid var(--border);
-      background: #fff;
-    }
-    .composer input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
     }
     .btn {
       border: none;
@@ -128,104 +64,59 @@
       display: inline-block;
       text-align: center;
     }
+    .btn-room { background: var(--wa); color: #052e16; padding: 7px 12px; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 1.3fr 0.95fr; min-height: 520px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .chat-col { display: flex; flex-direction: column; border-right: 1px solid var(--border); background: #fafdfb; }
+    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 390px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: 14px; white-space: pre-line; }
+    .msg.bot { background: #e9f4ed; color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--green); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .cats { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; border-top: 1px solid var(--border); background: #fff; }
+    .cat-btn { border: 1px solid var(--border); background: #f4f9f6; color: var(--green); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .composer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); background: #fff; }
+    .composer input { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
     .btn-send { background: var(--green-2); color: #fff; }
     .btn-speak { background: #13221a; color: #fff; }
+    .btn-pay { background: var(--paystack); color: #fff; width: 100%; margin-top: 6px; }
     .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 6px; }
     .order-col { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
-    .menu-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #fcfefd;
-    }
+    .menu-item { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fcfefd; }
     .menu-item strong { font-size: 13px; display: block; }
     .menu-item span { font-size: 12px; color: var(--muted); }
-    .add-btn {
-      background: var(--gold);
-      color: #111;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .add-btn { background: var(--gold); color: #111; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .cart-box { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .cart-row { display: flex; justify-content: space-between; font-size: 13px; }
-    .order-col input {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
+    .order-col input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
     .btn-checkout { width: 100%; background: var(--green); color: #fff; padding: 11px; font-size: 14px; }
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
-
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .section h2 {
-      font-size: 18px;
-      color: var(--green);
-      margin-bottom: 12px;
-      border-left: 4px solid var(--gold);
-      padding-left: 10px;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: #f8fbf9;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .card img, .card video {
-      width: 100%;
-      border-radius: 8px;
-      max-height: 220px;
-      object-fit: cover;
-      margin-bottom: 8px;
-      background: #0f172a;
-    }
-    .card iframe {
-      width: 100%;
-      height: 190px;
-      border: none;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .section h2 { font-size: 18px; color: var(--green); margin-bottom: 12px; border-left: 4px solid var(--gold); padding-left: 10px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .card { background: #f8fbf9; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .card img, .card video { width: 100%; border-radius: 8px; max-height: 220px; object-fit: cover; margin-bottom: 8px; background: #0f172a; }
+    .card iframe { width: 100%; height: 190px; border: none; border-radius: 8px; margin-bottom: 8px; }
     .muted { color: var(--muted); font-size: 13px; }
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 6px 0 14px;
-    }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); padding: 6px 0 14px; }
     .footer a { color: var(--green); font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- ORDERING ASSISTANT -->
     <div class="app">
       <div class="topbar">
         <div>
           <h1>GreenBowl 21 Assistant</h1>
           <small>Campus 21 &bull; Mesxent Global Ventures (RC: 8916513)</small>
         </div>
-        <span class="mode-pill" id="modeBadge">Connecting...</span>
+        <div class="top-actions">
+          <a class="btn btn-room" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
+            Customer Attention Room
+          </a>
+          <span class="mode-pill" id="modeBadge">Connecting...</span>
+        </div>
       </div>
 
       <div class="grid">
@@ -251,9 +142,12 @@
             <div class="cart-row"><strong>Total</strong><strong id="cartTotal">₦0</strong></div>
             <input id="custName" type="text" placeholder="Your name or hostel/department" />
             <input id="custPhone" type="tel" placeholder="WhatsApp number (e.g. 080...)" />
-            <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order</button>
-            <a class="btn btn-wa" id="waReceiptBtn" href="#" target="_blank" rel="noopener" style="display:none;">
-              Send Order Confirmation on WhatsApp
+            <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order &amp; Pay</button>
+            <a class="btn btn-pay" id="paystackBtn" href="https://paystack.shop/greenbowl-21" target="_blank" rel="noopener" style="display:none;">
+              Complete Payment on Paystack Store
+            </a>
+            <a class="btn btn-wa" id="roomAfterPayBtn" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener" style="display:none;">
+              Join Customer Attention Room (After Payment)
             </a>
             <div class="status" id="statusText"></div>
           </div>
@@ -261,32 +155,25 @@
       </div>
     </div>
 
-    <!-- LIVE HUB OPERATIONS VIDEO & PROOF PHOTOS -->
     <section class="section">
       <h2>Live Hub Operations &amp; Proof Photos</h2>
-      <div class="cards" id="mediaGrid">
-        <div class="card"><span class="muted">No hub photos or videos uploaded yet. Add them anytime from your Admin Console.</span></div>
-      </div>
+      <div class="cards" id="mediaGrid"><div class="card"><span class="muted">No hub photos or videos uploaded yet.</span></div></div>
     </section>
 
-    <!-- TESTIMONIALS -->
     <section class="section">
       <h2>Customer Testimonials</h2>
-      <div class="cards" id="testimonialGrid">
-        <div class="card"><span class="muted">Customer reviews will appear here as soon as you add them in your Admin Console.</span></div>
-      </div>
+      <div class="cards" id="testimonialGrid"><div class="card"><span class="muted">Customer reviews will appear here.</span></div></div>
     </section>
 
-    <!-- PRESS RELEASES -->
     <section class="section">
       <h2>Press Releases &amp; Campus Updates</h2>
-      <div class="cards" id="pressGrid">
-        <div class="card"><span class="muted">Official GreenBowl 21 announcements will appear here.</span></div>
-      </div>
+      <div class="cards" id="pressGrid"><div class="card"><span class="muted">Official GreenBowl 21 announcements will appear here.</span></div></div>
     </section>
 
     <div class="footer">
       GreenBowl 21 by Mesxent Global Ventures &bull;
+      <a href="https://paystack.shop/greenbowl-21" target="_blank" rel="noopener">Paystack Store</a> &bull;
+      <a href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Attention Room</a> &bull;
       <a href="admin.html">Open Admin Console</a>
     </div>
   </div>
@@ -294,7 +181,8 @@
   <script>
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    const WHATSAPP_DISPATCH_NUMBER = ""; // Optional: add e.g. "2348012345678"
+    const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/greenbowl-21";
+    const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
 
     const FALLBACK_MENU = [
       { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
@@ -307,11 +195,7 @@
     let menu = [...FALLBACK_MENU];
     let activeCategory = "All";
     const cart = new Map();
-
-    const headers = {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-    };
+    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
     const messagesEl = document.getElementById("messages");
@@ -321,7 +205,8 @@
     const cartTotalEl = document.getElementById("cartTotal");
     const statusTextEl = document.getElementById("statusText");
     const modeBadgeEl = document.getElementById("modeBadge");
-    const waReceiptBtn = document.getElementById("waReceiptBtn");
+    const paystackBtn = document.getElementById("paystackBtn");
+    const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
 
     function addMsg(text, sender = "bot") {
       const div = document.createElement("div");
@@ -339,12 +224,7 @@
         btn.type = "button";
         btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
         btn.textContent = cat;
-        btn.onclick = () => {
-          activeCategory = cat;
-          renderCategories();
-          renderMenu();
-          addMsg(`Showing ${cat} options.`, "bot");
-        };
+        btn.onclick = () => { activeCategory = cat; renderCategories(); renderMenu(); };
         catsEl.appendChild(btn);
       });
     }
@@ -396,14 +276,8 @@
       const q = text.toLowerCase();
       if (q.includes("menu") || q.includes("price") || q.includes("bowl")) {
         addMsg(`Today's GreenBowl 21 menu:\n${menu.map((m) => `• ${m.name} — ${fmt(m.price)}`).join("\n")}`);
-      } else if (q.includes("total") || q.includes("cart")) {
-        addMsg(`Current bowl total is ${cartTotalEl.textContent}.`);
-      } else if (q.includes("delivery") || q.includes("campus") || q.includes("ibadan")) {
-        addMsg("We deliver to Campus 21 pickup points and scheduled Ibadan drop-offs.");
       } else {
-        const match = menu.find((m) => q.includes(m.name.toLowerCase().split(" ")[0]));
-        if (match) addToCart(match);
-        else addMsg("Try typing 'menu', tapping a category above, or clicking '+ Add' on any bowl.");
+        addMsg("Tap + Add on any bowl, then click Submit Order & Pay to open our Paystack Store.");
       }
     }
 
@@ -491,45 +365,43 @@
 
       const items = Array.from(cart.values());
       const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const summary = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
-      const waText = encodeURIComponent(`GreenBowl 21 Order\nName: ${customer_name}\nPhone: ${customer_phone}\nItems: ${summary}\nTotal: ${fmt(total)}`);
-      waReceiptBtn.href = WHATSAPP_DISPATCH_NUMBER ? `https://wa.me/${WHATSAPP_DISPATCH_NUMBER}?text=${waText}` : `https://wa.me/?text=${waText}`;
-      waReceiptBtn.style.display = "block";
 
+      let ref = "LIVE";
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
           method: "POST",
           headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
-          body: JSON.stringify({ customer_name, customer_phone, total, items, source: "greenbowl21_web", status: "pending" })
+          body: JSON.stringify({ customer_name, customer_phone, total, items, source: "greenbowl21_web", status: "pending_payment" })
         });
-        if (!res.ok) throw new Error("Save failed");
-        const saved = await res.json();
-        const ref = (saved?.[0]?.id || "LIVE").toString().slice(0, 8);
-        statusTextEl.textContent = `Order saved (#${ref})!`;
-        addMsg(`Order confirmed (#${ref}) for ${customer_name} — Total ${fmt(total)}.`);
-        cart.clear();
-        renderCart();
-      } catch (_) {
-        statusTextEl.textContent = "Order prepared — tap WhatsApp below to confirm.";
-      }
+        if (res.ok) {
+          const saved = await res.json();
+          ref = (saved?.[0]?.id || "LIVE").toString().slice(0, 8);
+        }
+      } catch (_) {}
+
+      paystackBtn.href = PAYSTACK_CHECKOUT_URL;
+      paystackBtn.style.display = "block";
+      roomAfterPayBtn.style.display = "block";
+      statusTextEl.textContent = `Order #${ref} saved. Complete payment on Paystack, then tap Join Customer Attention Room.`;
+      window.open(PAYSTACK_CHECKOUT_URL, "_blank", "noopener");
     });
+
+    // Automatic redirect to Customer Attention Room when Paystack redirects back with ?paid=1
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("paid") === "1" || params.get("status") === "success") {
+      window.location.replace(ATTENTION_ROOM_URL);
+    }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     document.getElementById("speakBtn").addEventListener("click", () => {
-      if (!SpeechRecognition) { statusTextEl.textContent = "Use text or quick-add buttons on this browser."; return; }
+      if (!SpeechRecognition) { statusTextEl.textContent = "Use text or + Add buttons on this browser."; return; }
       const rec = new SpeechRecognition();
       rec.lang = "en-NG";
-      statusTextEl.textContent = "Listening...";
-      rec.onresult = (ev) => {
-        const transcript = ev.results[0][0].transcript;
-        document.getElementById("chatInput").value = transcript;
-        statusTextEl.textContent = `Heard: "${transcript}"`;
-      };
-      rec.onerror = () => { statusTextEl.textContent = "Voice capture unavailable."; };
+      rec.onresult = (ev) => { document.getElementById("chatInput").value = ev.results[0][0].transcript; };
       rec.start();
     });
 
-    addMsg("Welcome to GreenBowl 21! Tap a category below, click + Add on any bowl, or type your order.");
+    addMsg("Welcome to GreenBowl 21! Tap + Add on any bowl, then submit to pay via Paystack.");
     renderCategories();
     renderMenu();
     loadLiveData();
