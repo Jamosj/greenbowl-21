@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreenBowl 21 — Ordering Assistant</title>
+  <title>GreenBowl 21 — Ordering Assistant &amp; Hub</title>
   <style>
     :root {
       --bg: #f3f7f4;
@@ -13,6 +13,7 @@
       --green: #0f5c34;
       --green-2: #198754;
       --gold: #f59e0b;
+      --wa: #25d366;
       --border: #d7e5dc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,10 +22,10 @@
       background: var(--bg);
       color: var(--ink);
       padding: 12px;
+      line-height: 1.5;
     }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .app {
-      max-width: 820px;
-      margin: 0 auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -48,11 +49,12 @@
       background: rgba(255,255,255,0.16);
       padding: 5px 10px;
       border-radius: 999px;
+      font-weight: 600;
     }
     .grid {
       display: grid;
-      grid-template-columns: 1.35fr 0.9fr;
-      min-height: 540px;
+      grid-template-columns: 1.3fr 0.95fr;
+      min-height: 520px;
     }
     @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
@@ -70,28 +72,17 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 410px;
+      max-height: 390px;
     }
     .msg {
       max-width: 88%;
       padding: 10px 13px;
       border-radius: 12px;
       font-size: 14px;
-      line-height: 1.45;
       white-space: pre-line;
     }
-    .msg.bot {
-      background: #e9f4ed;
-      color: var(--ink);
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
-    }
-    .msg.user {
-      background: var(--green);
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
+    .msg.bot { background: #e9f4ed; color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--green); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
     .cats {
       display: flex;
       gap: 6px;
@@ -111,11 +102,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .cat-btn.active {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
+    .cat-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
     .composer {
       display: flex;
       gap: 8px;
@@ -137,22 +124,15 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
     }
     .btn-send { background: var(--green-2); color: #fff; }
     .btn-speak { background: #13221a; color: #fff; }
-    .order-col {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .menu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
+    .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 6px; }
+    .order-col { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
     .menu-item {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -175,18 +155,8 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .cart-box {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .cart-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-    }
+    .cart-box { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cart-row { display: flex; justify-content: space-between; font-size: 13px; }
     .order-col input {
       width: 100%;
       border: 1px solid var(--border);
@@ -194,60 +164,137 @@
       padding: 8px 10px;
       font-size: 13px;
     }
-    .btn-checkout {
-      width: 100%;
-      background: var(--green);
-      color: #fff;
-      padding: 11px;
-      font-size: 14px;
-    }
+    .btn-checkout { width: 100%; background: var(--green); color: #fff; padding: 11px; font-size: 14px; }
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .section h2 {
+      font-size: 18px;
+      color: var(--green);
+      margin-bottom: 12px;
+      border-left: 4px solid var(--gold);
+      padding-left: 10px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card img, .card video {
+      width: 100%;
+      border-radius: 8px;
+      max-height: 220px;
+      object-fit: cover;
+      margin-bottom: 8px;
+      background: #0f172a;
+    }
+    .card iframe {
+      width: 100%;
+      height: 190px;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 0 14px;
+    }
+    .footer a { color: var(--green); font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <div>
-        <h1>GreenBowl 21 Assistant</h1>
-        <small>Campus 21 • Self-Hosted Prototype (Supabase + Vercel Ready)</small>
+  <div class="wrap">
+    <!-- ORDERING ASSISTANT -->
+    <div class="app">
+      <div class="topbar">
+        <div>
+          <h1>GreenBowl 21 Assistant</h1>
+          <small>Campus 21 &bull; Mesxent Global Ventures (RC: 8916513)</small>
+        </div>
+        <span class="mode-pill" id="modeBadge">Connecting...</span>
       </div>
-      <span class="mode-pill" id="modeBadge">Demo Menu Mode</span>
+
+      <div class="grid">
+        <div class="chat-col">
+          <div class="messages" id="messages"></div>
+          <div class="cats" id="cats"></div>
+          <form class="composer" id="chatForm">
+            <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order..." autocomplete="off" />
+            <button class="btn btn-send" type="submit">Send</button>
+            <button class="btn btn-speak" type="button" id="speakBtn">Speak</button>
+          </form>
+        </div>
+
+        <div class="order-col">
+          <div>
+            <strong style="font-size:14px;">Quick Menu</strong>
+            <div class="menu-list" id="menuList"></div>
+          </div>
+
+          <div class="cart-box">
+            <strong style="font-size:14px;">Your Bowl Order</strong>
+            <div id="cartItems"><span class="muted">No items added yet.</span></div>
+            <div class="cart-row"><strong>Total</strong><strong id="cartTotal">₦0</strong></div>
+            <input id="custName" type="text" placeholder="Your name or hostel/department" />
+            <input id="custPhone" type="tel" placeholder="WhatsApp number (e.g. 080...)" />
+            <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order</button>
+            <a class="btn btn-wa" id="waReceiptBtn" href="#" target="_blank" rel="noopener" style="display:none;">
+              Send Order Confirmation on WhatsApp
+            </a>
+            <div class="status" id="statusText"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="chat-col">
-        <div class="messages" id="messages"></div>
-        <div class="cats" id="cats"></div>
-        <form class="composer" id="chatForm">
-          <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order here..." autocomplete="off" />
-          <button class="btn btn-send" type="submit">Send</button>
-          <button class="btn btn-speak" type="button" id="speakBtn">Speak</button>
-        </form>
+    <!-- LIVE HUB OPERATIONS VIDEO & PROOF PHOTOS -->
+    <section class="section">
+      <h2>Live Hub Operations &amp; Proof Photos</h2>
+      <div class="cards" id="mediaGrid">
+        <div class="card"><span class="muted">No hub photos or videos uploaded yet. Add them anytime from your Admin Console.</span></div>
       </div>
+    </section>
 
-      <div class="order-col">
-        <div>
-          <strong style="font-size:14px;">Quick Menu</strong>
-          <div class="menu-list" id="menuList"></div>
-        </div>
-
-        <div class="cart-box">
-          <strong style="font-size:14px;">Your Bowl Order</strong>
-          <div id="cartItems"><span style="font-size:12px;color:var(--muted);">No items added yet.</span></div>
-          <div class="cart-row"><strong>Total</strong><strong id="cartTotal">₦0</strong></div>
-          <input id="custName" type="text" placeholder="Your name or hostel/department" />
-          <input id="custPhone" type="tel" placeholder="WhatsApp number (e.g. 080...)" />
-          <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order</button>
-          <div class="status" id="statusText"></div>
-        </div>
+    <!-- TESTIMONIALS -->
+    <section class="section">
+      <h2>Customer Testimonials</h2>
+      <div class="cards" id="testimonialGrid">
+        <div class="card"><span class="muted">Customer reviews will appear here as soon as you add them in your Admin Console.</span></div>
       </div>
+    </section>
+
+    <!-- PRESS RELEASES -->
+    <section class="section">
+      <h2>Press Releases &amp; Campus Updates</h2>
+      <div class="cards" id="pressGrid">
+        <div class="card"><span class="muted">Official GreenBowl 21 announcements will appear here.</span></div>
+      </div>
+    </section>
+
+    <div class="footer">
+      GreenBowl 21 by Mesxent Global Ventures &bull;
+      <a href="admin.html">Open Admin Console</a>
     </div>
   </div>
 
   <script>
-    // Replace these two values with your Supabase project credentials to enable live DB persistence
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    const WHATSAPP_DISPATCH_NUMBER = ""; // Optional: add e.g. "2348012345678"
 
     const FALLBACK_MENU = [
       { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
@@ -261,6 +308,12 @@
     let activeCategory = "All";
     const cart = new Map();
 
+    const headers = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+    };
+    const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+
     const messagesEl = document.getElementById("messages");
     const catsEl = document.getElementById("cats");
     const menuListEl = document.getElementById("menuList");
@@ -268,8 +321,7 @@
     const cartTotalEl = document.getElementById("cartTotal");
     const statusTextEl = document.getElementById("statusText");
     const modeBadgeEl = document.getElementById("modeBadge");
-
-    const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+    const waReceiptBtn = document.getElementById("waReceiptBtn");
 
     function addMsg(text, sender = "bot") {
       const div = document.createElement("div");
@@ -298,14 +350,12 @@
     }
 
     function renderMenu() {
-      const filtered = activeCategory === "All"
-        ? menu
-        : menu.filter((m) => m.category === activeCategory);
+      const filtered = activeCategory === "All" ? menu : menu.filter((m) => m.category === activeCategory);
       menuListEl.innerHTML = "";
       filtered.forEach((item) => {
         const row = document.createElement("div");
         row.className = "menu-item";
-        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category} • ${fmt(item.price)}</span></div>`;
+        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category} &bull; ${fmt(item.price)}</span></div>`;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "add-btn";
@@ -326,7 +376,7 @@
 
     function renderCart() {
       if (!cart.size) {
-        cartItemsEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">No items added yet.</span>`;
+        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
         cartTotalEl.textContent = "₦0";
         return;
       }
@@ -345,37 +395,83 @@
     function replyToText(text) {
       const q = text.toLowerCase();
       if (q.includes("menu") || q.includes("price") || q.includes("bowl")) {
-        const list = menu.map((m) => `• ${m.name} — ${fmt(m.price)}`).join("\n");
-        addMsg(`Here is today's GreenBowl 21 menu:\n${list}\nTap "+ Add" on the right to build your order.`);
+        addMsg(`Today's GreenBowl 21 menu:\n${menu.map((m) => `• ${m.name} — ${fmt(m.price)}`).join("\n")}`);
       } else if (q.includes("total") || q.includes("cart")) {
-        addMsg(`Current bowl total is ${cartTotalEl.textContent}. Add your name and WhatsApp number to submit.`);
+        addMsg(`Current bowl total is ${cartTotalEl.textContent}.`);
       } else if (q.includes("delivery") || q.includes("campus") || q.includes("ibadan")) {
-        addMsg("We support Campus 21 pickup points and scheduled Ibadan drop-offs. Enter your hostel/landmark in the name field.");
+        addMsg("We deliver to Campus 21 pickup points and scheduled Ibadan drop-offs.");
       } else {
         const match = menu.find((m) => q.includes(m.name.toLowerCase().split(" ")[0]));
-        if (match) {
-          addToCart(match);
-        } else {
-          addMsg("I can help you browse Bowls, Drinks, Bundles, or submit your order. Try typing 'menu' or tapping a category.");
-        }
+        if (match) addToCart(match);
+        else addMsg("Try typing 'menu', tapping a category above, or clicking '+ Add' on any bowl.");
       }
     }
 
-    async function loadSupabaseMenu() {
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    async function loadLiveData() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true`, {
-          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) {
-          menu = rows;
-          modeBadgeEl.textContent = "Live Supabase Menu";
-          renderCategories();
-          renderMenu();
+        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true&order=name.asc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&active=eq.true&order=published_date.desc`, { headers })
+        ]);
+
+        if (menuRes.ok) {
+          const rows = await menuRes.json();
+          if (Array.isArray(rows) && rows.length) {
+            menu = rows;
+            modeBadgeEl.textContent = "Live Supabase Menu";
+            renderCategories();
+            renderMenu();
+          } else {
+            modeBadgeEl.textContent = "Connected (Empty Menu)";
+          }
+        } else {
+          modeBadgeEl.textContent = "Demo Menu Mode";
         }
-      } catch (_) {}
+
+        if (mediaRes.ok) {
+          const media = await mediaRes.json();
+          const grid = document.getElementById("mediaGrid");
+          if (media.length) {
+            grid.innerHTML = media.map((m) => {
+              let embed = `<img src="${m.media_url}" alt="${m.title}" loading="lazy" />`;
+              if (m.media_type === "video") {
+                if (m.media_url.includes("youtube.com") || m.media_url.includes("youtu.be")) {
+                  const idMatch = m.media_url.match(/(?:v=|youtu\.be\/)([^&?]+)/);
+                  const ytId = idMatch ? idMatch[1] : "";
+                  embed = `<iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe>`;
+                } else {
+                  embed = `<video src="${m.media_url}" controls playsinline></video>`;
+                }
+              }
+              return `<div class="card">${embed}<strong>${m.title}</strong><p class="muted">${m.caption || ""}</p></div>`;
+            }).join("");
+          }
+        }
+
+        if (testRes.ok) {
+          const tests = await testRes.json();
+          const grid = document.getElementById("testimonialGrid");
+          if (tests.length) {
+            grid.innerHTML = tests.map((t) =>
+              `<div class="card"><p style="font-size:14px;margin-bottom:8px;">&ldquo;${t.quote}&rdquo;</p><strong>${t.author_name}</strong><div class="muted">${t.location || ""}</div></div>`
+            ).join("");
+          }
+        }
+
+        if (pressRes.ok) {
+          const press = await pressRes.json();
+          const grid = document.getElementById("pressGrid");
+          if (press.length) {
+            grid.innerHTML = press.map((p) =>
+              `<div class="card"><small class="muted">${p.published_date || ""}</small><strong style="display:block;margin:4px 0;">${p.headline}</strong><p class="muted">${p.summary}</p></div>`
+            ).join("");
+          }
+        }
+      } catch (_) {
+        modeBadgeEl.textContent = "Demo Menu Mode";
+      }
     }
 
     document.getElementById("chatForm").addEventListener("submit", (e) => {
@@ -388,76 +484,55 @@
     });
 
     document.getElementById("checkoutBtn").addEventListener("click", async () => {
-      if (!cart.size) {
-        statusTextEl.textContent = "Add at least one item first.";
-        return;
-      }
+      if (!cart.size) { statusTextEl.textContent = "Add at least one item first."; return; }
       const customer_name = document.getElementById("custName").value.trim();
       const customer_phone = document.getElementById("custPhone").value.trim();
-      if (!customer_name || !customer_phone) {
-        statusTextEl.textContent = "Enter your name/location and WhatsApp number.";
-        return;
-      }
+      if (!customer_name || !customer_phone) { statusTextEl.textContent = "Enter your name/location and WhatsApp number."; return; }
 
       const items = Array.from(cart.values());
       const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const payload = { customer_name, customer_phone, total, items, source: "greenbowl21_web" };
+      const summary = items.map((i) => `${i.qty}x ${i.name}`).join(", ");
+      const waText = encodeURIComponent(`GreenBowl 21 Order\nName: ${customer_name}\nPhone: ${customer_phone}\nItems: ${summary}\nTotal: ${fmt(total)}`);
+      waReceiptBtn.href = WHATSAPP_DISPATCH_NUMBER ? `https://wa.me/${WHATSAPP_DISPATCH_NUMBER}?text=${waText}` : `https://wa.me/?text=${waText}`;
+      waReceiptBtn.style.display = "block";
 
-      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-            method: "POST",
-            headers: {
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-              "Content-Type": "application/json",
-              Prefer: "return=representation"
-            },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("Supabase insert failed");
-          const saved = await res.json();
-          const ref = saved?.[0]?.id || "LIVE";
-          statusTextEl.textContent = `Order saved to Supabase (#${ref}).`;
-          addMsg(`Order confirmed (#${ref}) for ${customer_name} — Total ${fmt(total)}.`);
-          cart.clear();
-          renderCart();
-          return;
-        } catch (err) {
-          statusTextEl.textContent = "Could not reach Supabase; kept local receipt.";
-        }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json", Prefer: "return=representation" },
+          body: JSON.stringify({ customer_name, customer_phone, total, items, source: "greenbowl21_web", status: "pending" })
+        });
+        if (!res.ok) throw new Error("Save failed");
+        const saved = await res.json();
+        const ref = (saved?.[0]?.id || "LIVE").toString().slice(0, 8);
+        statusTextEl.textContent = `Order saved (#${ref})!`;
+        addMsg(`Order confirmed (#${ref}) for ${customer_name} — Total ${fmt(total)}.`);
+        cart.clear();
+        renderCart();
+      } catch (_) {
+        statusTextEl.textContent = "Order prepared — tap WhatsApp below to confirm.";
       }
-
-      const localRef = "GB-" + Date.now().toString().slice(-5);
-      statusTextEl.textContent = `Demo order logged (${localRef}). Connect Supabase to persist.`;
-      addMsg(`Draft order ${localRef} prepared for ${customer_name} (${fmt(total)}). Connect Supabase URL + anon key to save automatically.`);
     });
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const speakBtn = document.getElementById("speakBtn");
-    if (SpeechRecognition) {
-      speakBtn.addEventListener("click", () => {
-        const rec = new SpeechRecognition();
-        rec.lang = "en-NG";
-        statusTextEl.textContent = "Listening...";
-        rec.onresult = (ev) => {
-          const transcript = ev.results[0][0].transcript;
-          document.getElementById("chatInput").value = transcript;
-          statusTextEl.textContent = `Heard: "${transcript}"`;
-        };
-        rec.onerror = () => { statusTextEl.textContent = "Voice capture unavailable here."; };
-        rec.start();
-      });
-    } else {
-      speakBtn.addEventListener("click", () => {
-        statusTextEl.textContent = "Use text or quick-add buttons on this browser.";
-      });
-    }
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      if (!SpeechRecognition) { statusTextEl.textContent = "Use text or quick-add buttons on this browser."; return; }
+      const rec = new SpeechRecognition();
+      rec.lang = "en-NG";
+      statusTextEl.textContent = "Listening...";
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        document.getElementById("chatInput").value = transcript;
+        statusTextEl.textContent = `Heard: "${transcript}"`;
+      };
+      rec.onerror = () => { statusTextEl.textContent = "Voice capture unavailable."; };
+      rec.start();
+    });
 
-    addMsg("Welcome to GreenBowl 21! Pick a category below, tap + Add on any bowl, or type what you want to order.");
+    addMsg("Welcome to GreenBowl 21! Tap a category below, click + Add on any bowl, or type your order.");
     renderCategories();
     renderMenu();
-    loadSupabaseMenu();
+    loadLiveData();
   </script>
 </body>
 </html>
