@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBowl 21 — Ordering Assistant</title>
+  <style>
+    :root {
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --ink: #13221a;
+      --muted: #52665b;
+      --green: #0f5c34;
+      --green-2: #198754;
+      --gold: #f59e0b;
+      --border: #d7e5dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px;
+    }
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08);
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--green), #123b2a);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 { font-size: 18px; }
+    .topbar small { color: #ccebd9; display: block; font-size: 12px; }
+    .mode-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      min-height: 540px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .chat-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: #fafdfb;
+    }
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 410px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .msg.bot {
+      background: #e9f4ed;
+      color: var(--ink);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.user {
+      background: var(--green);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .cats {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: #f4f9f6;
+      color: var(--green);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .composer input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-send { background: var(--green-2); color: #fff; }
+    .btn-speak { background: #13221a; color: #fff; }
+    .order-col {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fcfefd;
+    }
+    .menu-item strong { font-size: 13px; display: block; }
+    .menu-item span { font-size: 12px; color: var(--muted); }
+    .add-btn {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .cart-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .order-col input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .btn-checkout {
+      width: 100%;
+      background: var(--green);
+      color: #fff;
+      padding: 11px;
+      font-size: 14px;
+    }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>GreenBowl 21 Assistant</h1>
+        <small>Campus 21 • Self-Hosted Prototype (Supabase + Vercel Ready)</small>
+      </div>
+      <span class="mode-pill" id="modeBadge">Demo Menu Mode</span>
+    </div>
+
+    <div class="grid">
+      <div class="chat-col">
+        <div class="messages" id="messages"></div>
+        <div class="cats" id="cats"></div>
+        <form class="composer" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order here..." autocomplete="off" />
+          <button class="btn btn-send" type="submit">Send</button>
+          <button class="btn btn-speak" type="button" id="speakBtn">Speak</button>
+        </form>
+      </div>
+
+      <div class="order-col">
+        <div>
+          <strong style="font-size:14px;">Quick Menu</strong>
+          <div class="menu-list" id="menuList"></div>
+        </div>
+
+        <div class="cart-box">
+          <strong style="font-size:14px;">Your Bowl Order</strong>
+          <div id="cartItems"><span style="font-size:12px;color:var(--muted);">No items added yet.</span></div>
+          <div class="cart-row"><strong>Total</strong><strong id="cartTotal">₦0</strong></div>
+          <input id="custName" type="text" placeholder="Your name or hostel/department" />
+          <input id="custPhone" type="tel" placeholder="WhatsApp number (e.g. 080...)" />
+          <button class="btn btn-checkout" id="checkoutBtn" type="button">Submit Order</button>
+          <div class="status" id="statusText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Replace these two values with your Supabase project credentials to enable live DB persistence
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+
+    const FALLBACK_MENU = [
+      { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
+      { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
+      { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
+      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 },
+      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
+    ];
+
+    let menu = [...FALLBACK_MENU];
+    let activeCategory = "All";
+    const cart = new Map();
+
+    const messagesEl = document.getElementById("messages");
+    const catsEl = document.getElementById("cats");
+    const menuListEl = document.getElementById("menuList");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const statusTextEl = document.getElementById("statusText");
+    const modeBadgeEl = document.getElementById("modeBadge");
+
+    const fmt = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+
+    function addMsg(text, sender = "bot") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menu.map((m) => m.category))];
+      catsEl.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
+          addMsg(`Showing ${cat} options.`, "bot");
+        };
+        catsEl.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const filtered = activeCategory === "All"
+        ? menu
+        : menu.filter((m) => m.category === activeCategory);
+      menuListEl.innerHTML = "";
+      filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category} • ${fmt(item.price)}</span></div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "add-btn";
+        btn.textContent = "+ Add";
+        btn.onclick = () => addToCart(item);
+        row.appendChild(btn);
+        menuListEl.appendChild(row);
+      });
+    }
+
+    function addToCart(item) {
+      const existing = cart.get(item.id) || { ...item, qty: 0 };
+      existing.qty += 1;
+      cart.set(item.id, existing);
+      renderCart();
+      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`, "bot");
+    }
+
+    function renderCart() {
+      if (!cart.size) {
+        cartItemsEl.innerHTML = `<span style="font-size:12px;color:var(--muted);">No items added yet.</span>`;
+        cartTotalEl.textContent = "₦0";
+        return;
+      }
+      let total = 0;
+      cartItemsEl.innerHTML = "";
+      cart.forEach((item) => {
+        total += item.price * item.qty;
+        const div = document.createElement("div");
+        div.className = "cart-row";
+        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
+        cartItemsEl.appendChild(div);
+      });
+      cartTotalEl.textContent = fmt(total);
+    }
+
+    function replyToText(text) {
+      const q = text.toLowerCase();
+      if (q.includes("menu") || q.includes("price") || q.includes("bowl")) {
+        const list = menu.map((m) => `• ${m.name} — ${fmt(m.price)}`).join("\n");
+        addMsg(`Here is today's GreenBowl 21 menu:\n${list}\nTap "+ Add" on the right to build your order.`);
+      } else if (q.includes("total") || q.includes("cart")) {
+        addMsg(`Current bowl total is ${cartTotalEl.textContent}. Add your name and WhatsApp number to submit.`);
+      } else if (q.includes("delivery") || q.includes("campus") || q.includes("ibadan")) {
+        addMsg("We support Campus 21 pickup points and scheduled Ibadan drop-offs. Enter your hostel/landmark in the name field.");
+      } else {
+        const match = menu.find((m) => q.includes(m.name.toLowerCase().split(" ")[0]));
+        if (match) {
+          addToCart(match);
+        } else {
+          addMsg("I can help you browse Bowls, Drinks, Bundles, or submit your order. Try typing 'menu' or tapping a category.");
+        }
+      }
+    }
+
+    async function loadSupabaseMenu() {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) {
+          menu = rows;
+          modeBadgeEl.textContent = "Live Supabase Menu";
+          renderCategories();
+          renderMenu();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("chatInput").value.trim();
+      if (!val) return;
+      addMsg(val, "user");
+      document.getElementById("chatInput").value = "";
+      replyToText(val);
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", async () => {
+      if (!cart.size) {
+        statusTextEl.textContent = "Add at least one item first.";
+        return;
+      }
+      const customer_name = document.getElementById("custName").value.trim();
+      const customer_phone = document.getElementById("custPhone").value.trim();
+      if (!customer_name || !customer_phone) {
+        statusTextEl.textContent = "Enter your name/location and WhatsApp number.";
+        return;
+      }
+
+      const items = Array.from(cart.values());
+      const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const payload = { customer_name, customer_phone, total, items, source: "greenbowl21_web" };
+
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Supabase insert failed");
+          const saved = await res.json();
+          const ref = saved?.[0]?.id || "LIVE";
+          statusTextEl.textContent = `Order saved to Supabase (#${ref}).`;
+          addMsg(`Order confirmed (#${ref}) for ${customer_name} — Total ${fmt(total)}.`);
+          cart.clear();
+          renderCart();
+          return;
+        } catch (err) {
+          statusTextEl.textContent = "Could not reach Supabase; kept local receipt.";
+        }
+      }
+
+      const localRef = "GB-" + Date.now().toString().slice(-5);
+      statusTextEl.textContent = `Demo order logged (${localRef}). Connect Supabase to persist.`;
+      addMsg(`Draft order ${localRef} prepared for ${customer_name} (${fmt(total)}). Connect Supabase URL + anon key to save automatically.`);
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speakBtn = document.getElementById("speakBtn");
+    if (SpeechRecognition) {
+      speakBtn.addEventListener("click", () => {
+        const rec = new SpeechRecognition();
+        rec.lang = "en-NG";
+        statusTextEl.textContent = "Listening...";
+        rec.onresult = (ev) => {
+          const transcript = ev.results[0][0].transcript;
+          document.getElementById("chatInput").value = transcript;
+          statusTextEl.textContent = `Heard: "${transcript}"`;
+        };
+        rec.onerror = () => { statusTextEl.textContent = "Voice capture unavailable here."; };
+        rec.start();
+      });
+    } else {
+      speakBtn.addEventListener("click", () => {
+        statusTextEl.textContent = "Use text or quick-add buttons on this browser.";
+      });
+    }
+
+    addMsg("Welcome to GreenBowl 21! Pick a category below, tap + Add on any bowl, or type what you want to order.");
+    renderCategories();
+    renderMenu();
+    loadSupabaseMenu();
+  </script>
+</body>
+</html>
