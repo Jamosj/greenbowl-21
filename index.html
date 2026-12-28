@@ -6,25 +6,89 @@
   <title>GreenBowl 21 — Ordering Assistant &amp; Hub</title>
   <style>
     :root {
-      --bg: #f3f7f4; --surface: #ffffff; --ink: #13221a; --muted: #52665b;
-      --green: #0f5c34; --green-2: #198754; --gold: #f59e0b; --wa: #25d366;
-      --paystack: #0ba4db; --border: #d7e5dc;
+      --bg: #f3f7f4;
+      --surface: #ffffff;
+      --ink: #13221a;
+      --muted: #52665b;
+      --green: #0f5c34;
+      --green-2: #198754;
+      --gold: #f59e0b;
+      --wa: #25d366;
+      --paystack: #0ba4db;
+      --border: #d7e5dc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 12px; line-height: 1.5; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 12px;
+      line-height: 1.5;
+    }
     .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .err-bar { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; font-size: 12px; word-break: break-word; }
-    .coming-banner { background: linear-gradient(120deg, #13221a, #0f5c34 55%, #b45309); color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .coming-tag { display: inline-block; background: var(--gold); color: #111; font-weight: 800; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-bottom: 5px; }
+    .coming-banner {
+      background: linear-gradient(120deg, #13221a, #0f5c34 55%, #b45309);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .coming-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
     .coming-banner h2 { font-size: 18px; line-height: 1.25; }
     .coming-banner p { color: #e6f4ec; font-size: 13px; max-width: 640px; }
-    .app { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08); }
-    .topbar { background: linear-gradient(135deg, var(--green), #123b2a); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .app {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08);
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--green), #123b2a);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .topbar h1 { font-size: 18px; }
     .topbar small { color: #ccebd9; display: block; font-size: 12px; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .mode-pill { font-size: 12px; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
-    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    .mode-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
     .btn-room { background: var(--wa); color: #052e16; padding: 7px 12px; font-size: 12px; }
     .btn-gold { background: var(--gold); color: #111; padding: 9px 13px; font-size: 12px; }
     .grid { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 520px; }
@@ -45,12 +109,10 @@
     .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 6px; }
     .order-col { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
-    .menu-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; background: #fcfefd; }
-    .menu-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #e9f4ed; }
-    .menu-meta { flex: 1; min-width: 0; }
-    .menu-meta strong { font-size: 13px; display: block; }
-    .menu-meta span { font-size: 12px; color: var(--muted); }
-    .add-btn { background: var(--gold); color: #111; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex-shrink: 0; }
+    .menu-item { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fcfefd; }
+    .menu-item strong { font-size: 13px; display: block; }
+    .menu-item span { font-size: 12px; color: var(--muted); }
+    .add-btn { background: var(--gold); color: #111; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .cart-box { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .cart-row { display: flex; justify-content: space-between; font-size: 13px; }
     .order-col input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
@@ -58,10 +120,6 @@
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
     .section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .section h2 { font-size: 18px; color: var(--green); margin-bottom: 12px; border-left: 4px solid var(--gold); padding-left: 10px; }
-    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-    .food-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #f8fbf9; display: flex; flex-direction: column; }
-    .food-card img { width: 100%; height: 135px; object-fit: cover; background: #e9f4ed; }
-    .food-card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .card { background: #f8fbf9; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .card img, .card video { width: 100%; border-radius: 8px; max-height: 220px; object-fit: cover; margin-bottom: 8px; background: #0f172a; }
@@ -76,8 +134,6 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="err-bar" id="errBar"></div>
-
     <div class="coming-banner">
       <div>
         <span class="coming-tag">Coming Soon to Town</span>
@@ -99,7 +155,7 @@
           <a class="btn btn-room" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
             Customer Attention Room
           </a>
-          <span class="mode-pill" id="modeBadge">Ready</span>
+          <span class="mode-pill" id="modeBadge">Connecting...</span>
         </div>
       </div>
 
@@ -140,11 +196,6 @@
     </div>
 
     <section class="section">
-      <h2>Visual Menu &amp; Hub Meals</h2>
-      <div class="showcase-grid" id="showcaseGrid"></div>
-    </section>
-
-    <section class="section">
       <h2>Follow Our Official Handles</h2>
       <div class="social-grid">
         <a class="social-pill" href="https://www.facebook.com/mesxent" target="_blank" rel="noopener">Facebook: @mesxent</a>
@@ -157,12 +208,12 @@
 
     <section class="section">
       <h2>Live Hub Operations &amp; Proof Photos</h2>
-      <div class="cards" id="mediaGrid"><div class="card"><span class="muted">No hub photos or videos uploaded yet.</span></div></div>
+      <div class="cards" id="mediaGrid"><div class="card"><span class="muted">No hub photos or videos uploaded yet. Add them anytime from your Admin Console.</span></div></div>
     </section>
 
     <section class="section">
       <h2>Customer Testimonials</h2>
-      <div class="cards" id="testimonialGrid"><div class="card"><span class="muted">Customer reviews will appear here.</span></div></div>
+      <div class="cards" id="testimonialGrid"><div class="card"><span class="muted">Customer reviews will appear here as soon as you add them in your Admin Console.</span></div></div>
     </section>
 
     <section class="section">
@@ -180,26 +231,10 @@
   </div>
 
   <script>
-    const errBar = document.getElementById("errBar");
-    function showErr(msg) {
-      if (!errBar) return;
-      errBar.style.display = "block";
-      errBar.textContent = "Notice: " + msg;
-    }
-    window.addEventListener("error", function (e) { showErr(e.message || "Script error"); });
-
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
     const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
     const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
-
-    const FALLBACK_IMAGES = {
-      bowls: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80",
-      chicken: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80",
-      drinks: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
-      addons: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=700&q=80",
-      bundles: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80"
-    };
 
     const FALLBACK_MENU = [
       { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
@@ -209,15 +244,15 @@
       { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
     ];
 
-    let menu = FALLBACK_MENU.slice();
+    let menu = [...FALLBACK_MENU];
     let activeCategory = "All";
     const cart = new Map();
+    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const fmt = (n) => "\u20A6" + Number(n || 0).toLocaleString("en-NG");
 
     const messagesEl = document.getElementById("messages");
     const catsEl = document.getElementById("cats");
     const menuListEl = document.getElementById("menuList");
-    const showcaseGridEl = document.getElementById("showcaseGrid");
     const cartItemsEl = document.getElementById("cartItems");
     const cartTotalEl = document.getElementById("cartTotal");
     const statusTextEl = document.getElementById("statusText");
@@ -225,72 +260,41 @@
     const paystackBtn = document.getElementById("paystackBtn");
     const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
 
-    function pickImage(item) {
-      if (item.image_url) return item.image_url;
-      const n = String(item.name || "").toLowerCase();
-      const c = String(item.category || "").toLowerCase();
-      if (n.indexOf("chicken") !== -1 || n.indexOf("grill") !== -1) return FALLBACK_IMAGES.chicken;
-      if (c.indexOf("drink") !== -1 || n.indexOf("cooler") !== -1) return FALLBACK_IMAGES.drinks;
-      if (c.indexOf("bundle") !== -1 || n.indexOf("pack") !== -1) return FALLBACK_IMAGES.bundles;
-      if (c.indexOf("add") !== -1 || n.indexOf("spice") !== -1) return FALLBACK_IMAGES.addons;
-      return FALLBACK_IMAGES.bowls;
-    }
-
-    function addMsg(text, sender) {
+    function addMsg(text, sender = "bot") {
       const div = document.createElement("div");
-      div.className = "msg " + (sender || "bot");
+      div.className = `msg ${sender}`;
       div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     function renderCategories() {
-      const cats = ["All"];
-      menu.forEach(function (m) {
-        const c = m.category || "Meals";
-        if (cats.indexOf(c) === -1) cats.push(c);
-      });
+      const cats = ["All", ...new Set(menu.map((m) => m.category || "Meals"))];
       catsEl.innerHTML = "";
-      cats.forEach(function (cat) {
+      cats.forEach((cat) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
         btn.textContent = cat;
-        btn.onclick = function () { activeCategory = cat; renderCategories(); renderMenu(); };
+        btn.onclick = () => { activeCategory = cat; renderCategories(); renderMenu(); };
         catsEl.appendChild(btn);
       });
     }
 
     function renderMenu() {
-      const filtered = activeCategory === "All"
-        ? menu
-        : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
+      const filtered = activeCategory === "All" ? menu : menu.filter((m) => (m.category || "Meals") === activeCategory);
       menuListEl.innerHTML = "";
-      showcaseGridEl.innerHTML = "";
-
-      filtered.forEach(function (item) {
-        const img = pickImage(item);
+      filtered.forEach((item) => {
         const row = document.createElement("div");
         row.className = "menu-item";
-        row.innerHTML = '<img class="menu-thumb" src="' + img + '" alt="' + item.name + '" loading="lazy" /><div class="menu-meta"><strong>' + item.name + '</strong><span>' + (item.category || "Meals") + ' &bull; ' + fmt(item.price) + '</span></div>';
+        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category || "Meals"} &bull; ${fmt(item.price)}</span></div>`;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "add-btn";
         btn.textContent = "+ Add";
-        btn.onclick = function () { addToCart(item); };
+        btn.onclick = () => addToCart(item);
         row.appendChild(btn);
         menuListEl.appendChild(row);
-
-        const card = document.createElement("div");
-        card.className = "food-card";
-        card.innerHTML = '<img src="' + img + '" alt="' + item.name + '" loading="lazy" /><div class="food-card-body"><div><strong>' + item.name + '</strong><div class="muted">' + (item.category || "Meals") + ' &bull; ' + fmt(item.price) + '</div></div></div>';
-        const cBtn = document.createElement("button");
-        cBtn.type = "button";
-        cBtn.className = "add-btn";
-        cBtn.textContent = "+ Add to Order";
-        cBtn.onclick = function () { addToCart(item); };
-        card.querySelector(".food-card-body").appendChild(cBtn);
-        showcaseGridEl.appendChild(card);
       });
     }
 
@@ -300,22 +304,22 @@
       existing.qty += 1;
       cart.set(key, existing);
       renderCart();
-      addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
+      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`);
     }
 
     function renderCart() {
       if (!cart.size) {
-        cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
+        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
         cartTotalEl.textContent = "\u20A60";
         return;
       }
       let total = 0;
       cartItemsEl.innerHTML = "";
-      cart.forEach(function (item) {
+      cart.forEach((item) => {
         total += item.price * item.qty;
         const div = document.createElement("div");
         div.className = "cart-row";
-        div.innerHTML = "<span>" + item.qty + "x " + item.name + "</span><strong>" + fmt(item.price * item.qty) + "</strong>";
+        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
         cartItemsEl.appendChild(div);
       });
       cartTotalEl.textContent = fmt(total);
@@ -323,15 +327,83 @@
 
     function replyToText(text) {
       const q = text.toLowerCase();
-      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
-        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
-      } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
-        addMsg("Menu:\n" + menu.map(function (m) { return "\u2022 " + m.name + " \u2014 " + fmt(m.price); }).join("\n"), "bot");
+      if (q.includes("grill") || q.includes("soon") || q.includes("ilesa")) {
+        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.");
+      } else if (q.includes("menu") || q.includes("price") || q.includes("bowl") || q.includes("food")) {
+        addMsg(`Menu:\n${menu.map((m) => `\u2022 ${m.name} \u2014 ${fmt(m.price)}`).join("\n")}`);
       } else {
-        addMsg("Tap + Add on any meal in Quick Menu, enter your name & WhatsApp number, then tap Submit Order & Pay.", "bot");
+        addMsg("Tap + Add on any bowl, enter your name & WhatsApp number, then tap Submit Order & Pay.");
       }
     }
 
-    function buildHeaders(useBearer) {
-      const h = { apikey: SUPABASE_ANON_KEY };
-      if (useBearer) h.Author
+    async function loadLiveData() {
+      try {
+        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true&order=name.asc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&active=eq.true&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&active=eq.true&order=published_date.desc`, { headers })
+        ]);
+
+        if (menuRes.ok) {
+          const rows = await menuRes.json();
+          if (Array.isArray(rows) && rows.length) {
+            menu = rows;
+            modeBadgeEl.textContent = "Live Supabase Menu";
+            renderCategories();
+            renderMenu();
+          } else {
+            modeBadgeEl.textContent = "Demo Menu Mode";
+          }
+        } else {
+          modeBadgeEl.textContent = "Demo Menu Mode";
+        }
+
+        if (mediaRes.ok) {
+          const media = await mediaRes.json();
+          if (Array.isArray(media) && media.length) {
+            document.getElementById("mediaGrid").innerHTML = media.map((m) => {
+              let embed = `<img src="${m.media_url}" alt="${m.title}" loading="lazy" />`;
+              if (m.media_type === "video") {
+                if (m.media_url.includes("youtube.com") || m.media_url.includes("youtu.be")) {
+                  const idMatch = m.media_url.match(/(?:v=|youtu\.be\/)([^&?]+)/);
+                  embed = `<iframe src="https://www.youtube.com/embed/${idMatch ? idMatch[1] : ""}" allowfullscreen></iframe>`;
+                } else {
+                  embed = `<video src="${m.media_url}" controls playsinline></video>`;
+                }
+              }
+              return `<div class="card">${embed}<strong>${m.title}</strong><p class="muted">${m.caption || ""}</p></div>`;
+            }).join("");
+          }
+        }
+
+        if (testRes.ok) {
+          const tests = await testRes.json();
+          if (Array.isArray(tests) && tests.length) {
+            document.getElementById("testimonialGrid").innerHTML = tests.map((t) =>
+              `<div class="card"><p style="font-size:14px;margin-bottom:8px;">&ldquo;${t.quote}&rdquo;</p><strong>${t.author_name}</strong><div class="muted">${t.location || ""}</div></div>`
+            ).join("");
+          }
+        }
+
+        if (pressRes.ok) {
+          const press = await pressRes.json();
+          if (Array.isArray(press) && press.length) {
+            document.getElementById("pressGrid").innerHTML = press.map((p) =>
+              `<div class="card"><small class="muted">${p.published_date || ""}</small><strong style="display:block;margin:4px 0;">${p.headline}</strong><p class="muted">${p.summary}</p></div>`
+            ).join("");
+          }
+        }
+      } catch (_) {
+        modeBadgeEl.textContent = "Demo Menu Mode";
+      }
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("chatInput").value.trim();
+      if (!val) return;
+      addMsg(val, "user");
+      document.getElementById("chatInput").value = "";
+      replyToText(val);
+    })
