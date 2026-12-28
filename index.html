@@ -6,89 +6,25 @@
   <title>GreenBowl 21 — Ordering Assistant &amp; Hub</title>
   <style>
     :root {
-      --bg: #f3f7f4;
-      --surface: #ffffff;
-      --ink: #13221a;
-      --muted: #52665b;
-      --green: #0f5c34;
-      --green-2: #198754;
-      --gold: #f59e0b;
-      --wa: #25d366;
-      --paystack: #0ba4db;
-      --border: #d7e5dc;
+      --bg: #f3f7f4; --surface: #ffffff; --ink: #13221a; --muted: #52665b;
+      --green: #0f5c34; --green-2: #198754; --gold: #f59e0b; --wa: #25d366;
+      --paystack: #0ba4db; --border: #d7e5dc;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 12px;
-      line-height: 1.5;
-    }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 12px; line-height: 1.5; }
     .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .coming-banner {
-      background: linear-gradient(120deg, #13221a, #0f5c34 55%, #b45309);
-      color: #fff;
-      border-radius: 16px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .coming-tag {
-      display: inline-block;
-      background: var(--gold);
-      color: #111;
-      font-weight: 800;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 5px;
-    }
+    .err-bar { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 12px; padding: 10px 14px; font-size: 12px; word-break: break-word; }
+    .coming-banner { background: linear-gradient(120deg, #13221a, #0f5c34 55%, #b45309); color: #fff; border-radius: 16px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .coming-tag { display: inline-block; background: var(--gold); color: #111; font-weight: 800; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; margin-bottom: 5px; }
     .coming-banner h2 { font-size: 18px; line-height: 1.25; }
     .coming-banner p { color: #e6f4ec; font-size: 13px; max-width: 640px; }
-    .app {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08);
-    }
-    .topbar {
-      background: linear-gradient(135deg, var(--green), #123b2a);
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .app { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(15, 92, 52, 0.08); }
+    .topbar { background: linear-gradient(135deg, var(--green), #123b2a); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .topbar h1 { font-size: 18px; }
     .topbar small { color: #ccebd9; display: block; font-size: 12px; }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .mode-pill {
-      font-size: 12px;
-      background: rgba(255,255,255,0.16);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-      text-align: center;
-    }
+    .mode-pill { font-size: 12px; background: rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
     .btn-room { background: var(--wa); color: #052e16; padding: 7px 12px; font-size: 12px; }
     .btn-gold { background: var(--gold); color: #111; padding: 9px 13px; font-size: 12px; }
     .grid { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 520px; }
@@ -140,6 +76,8 @@
 </head>
 <body>
   <div class="wrap">
+    <div class="err-bar" id="errBar"></div>
+
     <div class="coming-banner">
       <div>
         <span class="coming-tag">Coming Soon to Town</span>
@@ -161,7 +99,7 @@
           <a class="btn btn-room" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
             Customer Attention Room
           </a>
-          <span class="mode-pill" id="modeBadge">Loading Menu...</span>
+          <span class="mode-pill" id="modeBadge">Ready</span>
         </div>
       </div>
 
@@ -242,11 +180,18 @@
   </div>
 
   <script>
+    const errBar = document.getElementById("errBar");
+    function showErr(msg) {
+      if (!errBar) return;
+      errBar.style.display = "block";
+      errBar.textContent = "Notice: " + msg;
+    }
+    window.addEventListener("error", function (e) { showErr(e.message || "Script error"); });
+
     const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
     const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
     const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
-    const SOCIAL_HANDLES = { facebook: "mesxent", instagram: "mesxent", twitter: "MesxentV", tiktok: "", snapchat: "" };
 
     const FALLBACK_IMAGES = {
       bowls: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80",
@@ -264,10 +209,9 @@
       { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
     ];
 
-    let menu = [...FALLBACK_MENU];
+    let menu = FALLBACK_MENU.slice();
     let activeCategory = "All";
     const cart = new Map();
-    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
     const fmt = (n) => "\u20A6" + Number(n || 0).toLocaleString("en-NG");
 
     const messagesEl = document.getElementById("messages");
@@ -283,62 +227,68 @@
 
     function pickImage(item) {
       if (item.image_url) return item.image_url;
-      const n = (item.name || "").toLowerCase();
-      const c = (item.category || "").toLowerCase();
-      if (n.includes("chicken") || n.includes("grill")) return FALLBACK_IMAGES.chicken;
-      if (c.includes("drink") || n.includes("cooler")) return FALLBACK_IMAGES.drinks;
-      if (c.includes("bundle") || n.includes("pack")) return FALLBACK_IMAGES.bundles;
-      if (c.includes("add") || n.includes("spice")) return FALLBACK_IMAGES.addons;
+      const n = String(item.name || "").toLowerCase();
+      const c = String(item.category || "").toLowerCase();
+      if (n.indexOf("chicken") !== -1 || n.indexOf("grill") !== -1) return FALLBACK_IMAGES.chicken;
+      if (c.indexOf("drink") !== -1 || n.indexOf("cooler") !== -1) return FALLBACK_IMAGES.drinks;
+      if (c.indexOf("bundle") !== -1 || n.indexOf("pack") !== -1) return FALLBACK_IMAGES.bundles;
+      if (c.indexOf("add") !== -1 || n.indexOf("spice") !== -1) return FALLBACK_IMAGES.addons;
       return FALLBACK_IMAGES.bowls;
     }
 
-    function addMsg(text, sender = "bot") {
+    function addMsg(text, sender) {
       const div = document.createElement("div");
-      div.className = `msg ${sender}`;
+      div.className = "msg " + (sender || "bot");
       div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     function renderCategories() {
-      const cats = ["All", ...new Set(menu.map((m) => m.category || "Meals"))];
+      const cats = ["All"];
+      menu.forEach(function (m) {
+        const c = m.category || "Meals";
+        if (cats.indexOf(c) === -1) cats.push(c);
+      });
       catsEl.innerHTML = "";
-      cats.forEach((cat) => {
+      cats.forEach(function (cat) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
         btn.textContent = cat;
-        btn.onclick = () => { activeCategory = cat; renderCategories(); renderMenu(); };
+        btn.onclick = function () { activeCategory = cat; renderCategories(); renderMenu(); };
         catsEl.appendChild(btn);
       });
     }
 
     function renderMenu() {
-      const filtered = activeCategory === "All" ? menu : menu.filter((m) => (m.category || "Meals") === activeCategory);
+      const filtered = activeCategory === "All"
+        ? menu
+        : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
       menuListEl.innerHTML = "";
       showcaseGridEl.innerHTML = "";
 
-      filtered.forEach((item) => {
+      filtered.forEach(function (item) {
         const img = pickImage(item);
         const row = document.createElement("div");
         row.className = "menu-item";
-        row.innerHTML = `<img class="menu-thumb" src="${img}" alt="${item.name}" loading="lazy" /><div class="menu-meta"><strong>${item.name}</strong><span>${item.category || "Meals"} &bull; ${fmt(item.price)}</span></div>`;
+        row.innerHTML = '<img class="menu-thumb" src="' + img + '" alt="' + item.name + '" loading="lazy" /><div class="menu-meta"><strong>' + item.name + '</strong><span>' + (item.category || "Meals") + ' &bull; ' + fmt(item.price) + '</span></div>';
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "add-btn";
         btn.textContent = "+ Add";
-        btn.onclick = () => addToCart(item);
+        btn.onclick = function () { addToCart(item); };
         row.appendChild(btn);
         menuListEl.appendChild(row);
 
         const card = document.createElement("div");
         card.className = "food-card";
-        card.innerHTML = `<img src="${img}" alt="${item.name}" loading="lazy" /><div class="food-card-body"><div><strong>${item.name}</strong><div class="muted">${item.category || "Meals"} &bull; ${fmt(item.price)}</div></div></div>`;
+        card.innerHTML = '<img src="' + img + '" alt="' + item.name + '" loading="lazy" /><div class="food-card-body"><div><strong>' + item.name + '</strong><div class="muted">' + (item.category || "Meals") + ' &bull; ' + fmt(item.price) + '</div></div></div>';
         const cBtn = document.createElement("button");
         cBtn.type = "button";
         cBtn.className = "add-btn";
         cBtn.textContent = "+ Add to Order";
-        cBtn.onclick = () => addToCart(item);
+        cBtn.onclick = function () { addToCart(item); };
         card.querySelector(".food-card-body").appendChild(cBtn);
         showcaseGridEl.appendChild(card);
       });
@@ -350,22 +300,22 @@
       existing.qty += 1;
       cart.set(key, existing);
       renderCart();
-      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`);
+      addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
     }
 
     function renderCart() {
       if (!cart.size) {
-        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
+        cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
         cartTotalEl.textContent = "\u20A60";
         return;
       }
       let total = 0;
       cartItemsEl.innerHTML = "";
-      cart.forEach((item) => {
+      cart.forEach(function (item) {
         total += item.price * item.qty;
         const div = document.createElement("div");
         div.className = "cart-row";
-        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
+        div.innerHTML = "<span>" + item.qty + "x " + item.name + "</span><strong>" + fmt(item.price * item.qty) + "</strong>";
         cartItemsEl.appendChild(div);
       });
       cartTotalEl.textContent = fmt(total);
@@ -373,19 +323,15 @@
 
     function replyToText(text) {
       const q = text.toLowerCase();
-      if (q.includes("grill") || q.includes("soon") || q.includes("ilesa")) {
-        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.");
-      } else if (q.includes("menu") || q.includes("price") || q.includes("bowl") || q.includes("food")) {
-        addMsg(`Menu:\n${menu.map((m) => `\u2022 ${m.name} \u2014 ${fmt(m.price)}`).join("\n")}`);
+      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
+        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
+      } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
+        addMsg("Menu:\n" + menu.map(function (m) { return "\u2022 " + m.name + " \u2014 " + fmt(m.price); }).join("\n"), "bot");
       } else {
-        addMsg("Tap + Add on any meal in Quick Menu, fill your name & WhatsApp number, then hit Submit Order & Pay.");
+        addMsg("Tap + Add on any meal in Quick Menu, enter your name & WhatsApp number, then tap Submit Order & Pay.", "bot");
       }
     }
 
-    async function loadLiveData() {
-      try {
-        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers }),
-          fet
+    function buildHeaders(useBearer) {
+      const h = { apikey: SUPABASE_ANON_KEY };
+      if (useBearer) h.Author
