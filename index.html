@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreenBowl 21 — Ordering Assistant, Grill &amp; Bites Hub</title>
+  <title>GreenBowl 21 — Ordering Assistant &amp; Hub</title>
   <style>
     :root {
       --bg: #f3f7f4;
@@ -25,18 +25,17 @@
       padding: 12px;
       line-height: 1.5;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .coming-banner {
       background: linear-gradient(120deg, #13221a, #0f5c34 55%, #b45309);
       color: #fff;
       border-radius: 16px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      box-shadow: 0 10px 26px rgba(19, 34, 26, 0.14);
     }
     .coming-tag {
       display: inline-block;
@@ -46,81 +45,12 @@
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-    .coming-banner h2 { font-size: 20px; line-height: 1.25; margin-bottom: 4px; }
-    .coming-banner p { color: #e6f4ec; font-size: 13px; max-width: 620px; }
-    .section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 6px 20px rgba(15, 92, 52, 0.05);
-    }
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .section h2 {
-      font-size: 18px;
-      color: var(--green);
-      border-left: 4px solid var(--gold);
-      padding-left: 10px;
-    }
-    .showcase-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 14px;
-    }
-    .food-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      background: #fcfefd;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .food-img-wrap {
-      position: relative;
-      width: 100%;
-      height: 150px;
-      background: #e9f4ed;
-      overflow: hidden;
-    }
-    .food-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .food-cat {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(19, 34, 26, 0.82);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .food-body {
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      justify-content: space-between;
-    }
-    .food-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-    .food-price { font-size: 14px; font-weight: 800; color: var(--green); }
+    .coming-banner h2 { font-size: 18px; line-height: 1.25; }
+    .coming-banner p { color: #e6f4ec; font-size: 13px; max-width: 640px; }
     .app {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -159,28 +89,12 @@
       display: inline-block;
       text-align: center;
     }
-    .btn-room { background: var(--wa); color: #052e16; padding: 8px 13px; font-size: 12px; }
-    .btn-gold { background: var(--gold); color: #111; padding: 9px 14px; font-size: 12px; }
-    .story-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      padding: 12px 18px;
-      background: #f4faf6;
-      border-bottom: 1px solid var(--border);
-    }
-    .story-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .story-card strong { font-size: 13px; color: var(--green); display: block; }
-    .story-card span { font-size: 12px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: 1.3fr 0.95fr; min-height: 500px; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .btn-room { background: var(--wa); color: #052e16; padding: 7px 12px; font-size: 12px; }
+    .btn-gold { background: var(--gold); color: #111; padding: 9px 13px; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 520px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
     .chat-col { display: flex; flex-direction: column; border-right: 1px solid var(--border); background: #fafdfb; }
-    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; max-height: 360px; min-height: 200px; }
+    .messages { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; min-height: 280px; max-height: 410px; }
     .msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; font-size: 14px; white-space: pre-line; }
     .msg.bot { background: #e9f4ed; color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; }
     .msg.user { background: var(--green); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -194,35 +108,31 @@
     .btn-pay { background: var(--paystack); color: #fff; width: 100%; margin-top: 6px; }
     .btn-wa { background: var(--wa); color: #052e16; width: 100%; margin-top: 6px; }
     .order-col { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
-    .menu-item { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fcfefd; }
-    .menu-item strong { font-size: 13px; display: block; }
-    .menu-item span { font-size: 12px; color: var(--muted); }
-    .add-btn { background: var(--gold); color: #111; border: none; border-radius: 8px; padding: 7px 11px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+    .menu-item { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; background: #fcfefd; }
+    .menu-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #e9f4ed; }
+    .menu-meta { flex: 1; min-width: 0; }
+    .menu-meta strong { font-size: 13px; display: block; }
+    .menu-meta span { font-size: 12px; color: var(--muted); }
+    .add-btn { background: var(--gold); color: #111; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 12px; cursor: pointer; flex-shrink: 0; }
     .cart-box { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; gap: 8px; }
+    .cart-row { display: flex; justify-content: space-between; font-size: 13px; }
     .order-col input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
     .btn-checkout { width: 100%; background: var(--green); color: #fff; padding: 11px; font-size: 14px; }
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+    .section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .section h2 { font-size: 18px; color: var(--green); margin-bottom: 12px; border-left: 4px solid var(--gold); padding-left: 10px; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .food-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #f8fbf9; display: flex; flex-direction: column; }
+    .food-card img { width: 100%; height: 135px; object-fit: cover; background: #e9f4ed; }
+    .food-card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .card { background: #f8fbf9; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .card img, .card video { width: 100%; border-radius: 8px; max-height: 220px; object-fit: cover; margin-bottom: 8px; background: #0f172a; }
     .card iframe { width: 100%; height: 190px; border: none; border-radius: 8px; margin-bottom: 8px; }
     .muted { color: var(--muted); font-size: 13px; }
     .social-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    .social-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f4faf6;
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-    }
+    .social-pill { display: inline-flex; align-items: center; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border); background: #f4faf6; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
     .social-pill.pending { opacity: 0.72; border-style: dashed; }
     .footer { text-align: center; font-size: 12px; color: var(--muted); padding: 6px 0 14px; }
     .footer a { color: var(--green); font-weight: 700; text-decoration: none; }
@@ -234,26 +144,14 @@
       <div>
         <span class="coming-tag">Coming Soon to Town</span>
         <h2>GreenBowl Grill &amp; Bites — Freshly Fired for Ilesa &amp; Campus Hubs</h2>
-        <p>
-          Farm-to-bowl nutrition, smoky grill packs, and fast student bundles launching around high-traffic spots like Ace Eateries. Order your bowls today, lock in early hub perks, and track dispatch live inside our Customer Attention Room.
-        </p>
+        <p>Order bowls today for campus delivery, and lock in early launch updates for our upcoming Grill &amp; Bites hub around Ace Eateries.</p>
       </div>
-      <div class="top-actions">
-        <a class="btn btn-gold" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
-          Join Launch Waitlist &amp; Room
-        </a>
-      </div>
+      <a class="btn btn-gold" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
+        Join Launch Waitlist &amp; Room
+      </a>
     </div>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>Pick Your Meal — Featured GreenBowl 21 Menu</h2>
-        <div class="cats" id="topCats" style="border:none;padding:0;background:transparent;"></div>
-      </div>
-      <div class="showcase-grid" id="showcaseGrid"></div>
-    </section>
-
-    <div class="app" id="orderApp">
+    <div class="app">
       <div class="topbar">
         <div>
           <h1>GreenBowl 21 Assistant</h1>
@@ -264,21 +162,6 @@
             Customer Attention Room
           </a>
           <span class="mode-pill" id="modeBadge">Loading Menu...</span>
-        </div>
-      </div>
-
-      <div class="story-strip">
-        <div class="story-card">
-          <strong>1. Pick Your Bowl or Pack</strong>
-          <span>Freshly prepped meals built for hostels, study nights, and quick lunch breaks.</span>
-        </div>
-        <div class="story-card">
-          <strong>2. Pay in Seconds</strong>
-          <span>Submit your order once to log it live and launch our Paystack campus checkout.</span>
-        </div>
-        <div class="story-card">
-          <strong>3. Safe Delivery in Attention Room</strong>
-          <span>Head straight to WhatsApp after payment for rider updates and Grill &amp; Bites drops.</span>
         </div>
       </div>
 
@@ -319,11 +202,13 @@
     </div>
 
     <section class="section">
-      <h2>Grill &amp; Bites Preview + Follow Our Official Handles</h2>
-      <p class="muted" style="margin-bottom:10px;">
-        Catch behind-the-scenes prep clips, Ilesa drop alerts, and founder stories across our verified social channels:
-      </p>
-      <div class="social-grid" id="socialLinks">
+      <h2>Visual Menu &amp; Hub Meals</h2>
+      <div class="showcase-grid" id="showcaseGrid"></div>
+    </section>
+
+    <section class="section">
+      <h2>Follow Our Official Handles</h2>
+      <div class="social-grid">
         <a class="social-pill" href="https://www.facebook.com/mesxent" target="_blank" rel="noopener">Facebook: @mesxent</a>
         <a class="social-pill" href="https://www.instagram.com/mesxent" target="_blank" rel="noopener">Instagram: @mesxent</a>
         <a class="social-pill" href="https://x.com/MesxentV" target="_blank" rel="noopener">X / Twitter: @MesxentV</a>
@@ -357,90 +242,150 @@
   </div>
 
   <script>
-    (function () {
-      const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-      const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-      const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
-      const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
+    const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
+    const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
+    const SOCIAL_HANDLES = { facebook: "mesxent", instagram: "mesxent", twitter: "MesxentV", tiktok: "", snapchat: "" };
 
-      const SOCIAL_HANDLES = {
-        facebook: "mesxent",
-        instagram: "mesxent",
-        twitter: "MesxentV",
-        tiktok: "",
-        snapchat: ""
-      };
+    const FALLBACK_IMAGES = {
+      bowls: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80",
+      chicken: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80",
+      drinks: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
+      addons: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=700&q=80",
+      bundles: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80"
+    };
 
-      const FALLBACK_IMAGES = {
-        bowls: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80",
-        chicken: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=80",
-        drinks: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=700&q=80",
-        addons: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=700&q=80",
-        bundles: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80"
-      };
+    const FALLBACK_MENU = [
+      { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
+      { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
+      { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
+      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 },
+      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
+    ];
 
-      const FALLBACK_MENU = [
-        { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500, image_url: FALLBACK_IMAGES.bowls },
-        { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800, image_url: FALLBACK_IMAGES.chicken },
-        { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200, image_url: FALLBACK_IMAGES.drinks },
-        { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900, image_url: FALLBACK_IMAGES.addons },
-        { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500, image_url: FALLBACK_IMAGES.bundles }
-      ];
+    let menu = [...FALLBACK_MENU];
+    let activeCategory = "All";
+    const cart = new Map();
+    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+    const fmt = (n) => "\u20A6" + Number(n || 0).toLocaleString("en-NG");
 
-      let menu = FALLBACK_MENU.slice();
-      let activeCategory = "All";
-      const cart = new Map();
-      const headers = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+    const messagesEl = document.getElementById("messages");
+    const catsEl = document.getElementById("cats");
+    const menuListEl = document.getElementById("menuList");
+    const showcaseGridEl = document.getElementById("showcaseGrid");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const statusTextEl = document.getElementById("statusText");
+    const modeBadgeEl = document.getElementById("modeBadge");
+    const paystackBtn = document.getElementById("paystackBtn");
+    const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
 
-      function fmt(n) {
-        return "\u20A6" + Number(n || 0).toLocaleString("en-NG");
+    function pickImage(item) {
+      if (item.image_url) return item.image_url;
+      const n = (item.name || "").toLowerCase();
+      const c = (item.category || "").toLowerCase();
+      if (n.includes("chicken") || n.includes("grill")) return FALLBACK_IMAGES.chicken;
+      if (c.includes("drink") || n.includes("cooler")) return FALLBACK_IMAGES.drinks;
+      if (c.includes("bundle") || n.includes("pack")) return FALLBACK_IMAGES.bundles;
+      if (c.includes("add") || n.includes("spice")) return FALLBACK_IMAGES.addons;
+      return FALLBACK_IMAGES.bowls;
+    }
+
+    function addMsg(text, sender = "bot") {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menu.map((m) => m.category || "Meals"))];
+      catsEl.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.onclick = () => { activeCategory = cat; renderCategories(); renderMenu(); };
+        catsEl.appendChild(btn);
+      });
+    }
+
+    function renderMenu() {
+      const filtered = activeCategory === "All" ? menu : menu.filter((m) => (m.category || "Meals") === activeCategory);
+      menuListEl.innerHTML = "";
+      showcaseGridEl.innerHTML = "";
+
+      filtered.forEach((item) => {
+        const img = pickImage(item);
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML = `<img class="menu-thumb" src="${img}" alt="${item.name}" loading="lazy" /><div class="menu-meta"><strong>${item.name}</strong><span>${item.category || "Meals"} &bull; ${fmt(item.price)}</span></div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "add-btn";
+        btn.textContent = "+ Add";
+        btn.onclick = () => addToCart(item);
+        row.appendChild(btn);
+        menuListEl.appendChild(row);
+
+        const card = document.createElement("div");
+        card.className = "food-card";
+        card.innerHTML = `<img src="${img}" alt="${item.name}" loading="lazy" /><div class="food-card-body"><div><strong>${item.name}</strong><div class="muted">${item.category || "Meals"} &bull; ${fmt(item.price)}</div></div></div>`;
+        const cBtn = document.createElement("button");
+        cBtn.type = "button";
+        cBtn.className = "add-btn";
+        cBtn.textContent = "+ Add to Order";
+        cBtn.onclick = () => addToCart(item);
+        card.querySelector(".food-card-body").appendChild(cBtn);
+        showcaseGridEl.appendChild(card);
+      });
+    }
+
+    function addToCart(item) {
+      const key = String(item.id || item.name);
+      const existing = cart.get(key) || { id: key, name: item.name, price: Number(item.price || 0), qty: 0 };
+      existing.qty += 1;
+      cart.set(key, existing);
+      renderCart();
+      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`);
+    }
+
+    function renderCart() {
+      if (!cart.size) {
+        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
+        cartTotalEl.textContent = "\u20A60";
+        return;
       }
-
-      function pickImage(item) {
-        if (item.image_url) return item.image_url;
-        const name = (item.name || "").toLowerCase();
-        const cat = (item.category || "").toLowerCase();
-        if (name.includes("chicken") || name.includes("grill")) return FALLBACK_IMAGES.chicken;
-        if (cat.includes("drink") || name.includes("cooler")) return FALLBACK_IMAGES.drinks;
-        if (cat.includes("bundle") || name.includes("pack")) return FALLBACK_IMAGES.bundles;
-        if (cat.includes("add") || name.includes("spice")) return FALLBACK_IMAGES.addons;
-        return FALLBACK_IMAGES.bowls;
-      }
-
-      const messagesEl = document.getElementById("messages");
-      const catsEl = document.getElementById("cats");
-      const topCatsEl = document.getElementById("topCats");
-      const showcaseGridEl = document.getElementById("showcaseGrid");
-      const menuListEl = document.getElementById("menuList");
-      const cartItemsEl = document.getElementById("cartItems");
-      const cartTotalEl = document.getElementById("cartTotal");
-      const statusTextEl = document.getElementById("statusText");
-      const modeBadgeEl = document.getElementById("modeBadge");
-      const paystackBtn = document.getElementById("paystackBtn");
-      const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
-
-      function addMsg(text, sender) {
+      let total = 0;
+      cartItemsEl.innerHTML = "";
+      cart.forEach((item) => {
+        total += item.price * item.qty;
         const div = document.createElement("div");
-        div.className = "msg " + (sender || "bot");
-        div.textContent = text;
-        messagesEl.appendChild(div);
-        messagesEl.scrollTop = messagesEl.scrollHeight;
-      }
+        div.className = "cart-row";
+        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
+        cartItemsEl.appendChild(div);
+      });
+      cartTotalEl.textContent = fmt(total);
+    }
 
-      function renderSocialHandles() {
-        const tiktokEl = document.getElementById("tiktokPill");
-        const snapEl = document.getElementById("snapchatPill");
-        if (SOCIAL_HANDLES.tiktok && tiktokEl) {
-          const clean = SOCIAL_HANDLES.tiktok.replace(/^@/, "");
-          const a = document.createElement("a");
-          a.className = "social-pill";
-          a.href = "https://www.tiktok.com/@" + encodeURIComponent(clean);
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.textContent = "TikTok: @" + clean;
-          tiktokEl.replaceWith(a);
-        }
-        if (SOCIAL_HANDLES.snapchat && snapEl) {
-          const clean = SOCIAL_HANDLES.snapchat.replace(/^@/, "");
-          const a = document.createElement("a");
-          a.className = "social-pill";
+    function replyToText(text) {
+      const q = text.toLowerCase();
+      if (q.includes("grill") || q.includes("soon") || q.includes("ilesa")) {
+        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.");
+      } else if (q.includes("menu") || q.includes("price") || q.includes("bowl") || q.includes("food")) {
+        addMsg(`Menu:\n${menu.map((m) => `\u2022 ${m.name} \u2014 ${fmt(m.price)}`).join("\n")}`);
+      } else {
+        addMsg("Tap + Add on any meal in Quick Menu, fill your name & WhatsApp number, then hit Submit Order & Pay.");
+      }
+    }
+
+    async function loadLiveData() {
+      try {
+        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&order=name.asc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&order=created_at.desc`, { headers }),
+          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&order=created_at.desc`, { headers }),
+          fet
