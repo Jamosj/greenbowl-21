@@ -246,135 +246,181 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
-    const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
+    (function () {
+      var SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+      var PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
+      var ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
 
-    const DEFAULT_MENU = [
-      { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
-      { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
-      { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
-      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 },
-      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 }
-    ];
+      var MENU = [
+        { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
+        { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
+        { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
+        { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 },
+        { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 }
+      ];
+      var activeCat = "All";
+      var cart = {};
 
-    let menu = DEFAULT_MENU.slice();
-    let activeCategory = "All";
-    const cart = new Map();
-
-    function fmt(n) {
-      return "\u20A6" + Number(n || 0).toLocaleString("en-NG");
-    }
-
-    function addMsg(text, sender) {
-      const messagesEl = document.getElementById("messages");
-      if (!messagesEl) return;
-      const div = document.createElement("div");
-      div.className = "msg " + (sender || "bot");
-      div.textContent = text;
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    function setStatus(text) {
-      const statusTextEl = document.getElementById("statusText");
-      if (statusTextEl) statusTextEl.textContent = text;
-    }
-
-    function renderCategories() {
-      const catsEl = document.getElementById("cats");
-      if (!catsEl) return;
-      const cats = ["All", "Bowls", "Drinks", "Bundles", "Add-ons"];
-      menu.forEach(function (m) {
-        const c = m && m.category ? String(m.category) : "Meals";
-        if (cats.indexOf(c) === -1) cats.push(c);
-      });
-      catsEl.innerHTML = cats.map(function (cat) {
-        const safeCat = String(cat).replace(/'/g, "\\'");
-        const activeClass = cat === activeCategory ? " active" : "";
-        return '<button type="button" class="cat-btn' + activeClass + '" data-cat="' + cat + '" onclick="gbSelectCategory(\'' + safeCat + '\')">' + cat + '</button>';
-      }).join("");
-    }
-
-    function renderMenu() {
-      const menuListEl = document.getElementById("menuList");
-      if (!menuListEl) return;
-      const filtered = activeCategory === "All"
-        ? menu
-        : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
-      menuListEl.innerHTML = filtered.map(function (item) {
-        const id = String(item.id || item.name);
-        const safeId = id.replace(/'/g, "\\'");
-        return (
-          '<div class="menu-item" data-cat="' + (item.category || "Meals") + '">' +
-            '<div><strong>' + item.name + '</strong><span>' + (item.category || "Meals") + ' &bull; ' + fmt(item.price) + '</span></div>' +
-            '<button type="button" class="add-btn" data-id="' + id + '" onclick="gbAddItem(\'' + safeId + '\')">+ Add</button>' +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    function renderCart() {
-      const cartItemsEl = document.getElementById("cartItems");
-      const cartTotalEl = document.getElementById("cartTotal");
-      if (!cartItemsEl || !cartTotalEl) return;
-      if (!cart.size) {
-        cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
-        cartTotalEl.textContent = "\u20A60";
-        return;
+      function naira(v) {
+        return "\u20A6" + String(Number(v || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
       }
-      let total = 0;
-      const rows = [];
-      cart.forEach(function (item, key) {
-        total += item.price * item.qty;
-        const safeKey = String(key).replace(/'/g, "\\'");
-        rows.push(
-          '<div class="cart-row">' +
-            '<span>' + item.qty + 'x ' + item.name + '</span>' +
-            '<span><strong>' + fmt(item.price * item.qty) + '</strong>' +
-              '<button type="button" class="qty-btn" onclick="gbQty(\'' + safeKey + '\', -1)">-</button>' +
-              '<button type="button" class="qty-btn" onclick="gbQty(\'' + safeKey + '\', 1)">+</button>' +
-            '</span>' +
-          '</div>'
-        );
+      function setStatus(msg) {
+        var el = document.getElementById("statusText");
+        if (el) el.textContent = msg;
+      }
+      function addMsg(text, who) {
+        var box = document.getElementById("messages");
+        if (!box) return;
+        var d = document.createElement("div");
+        d.className = "msg " + (who || "bot");
+        d.textContent = text;
+        box.appendChild(d);
+        box.scrollTop = box.scrollHeight;
+      }
+      function drawCart() {
+        var box = document.getElementById("cartItems");
+        var totEl = document.getElementById("cartTotal");
+        if (!box || !totEl) return;
+        var keys = Object.keys(cart);
+        if (!keys.length) {
+          box.innerHTML = '<span class="muted">No items added yet.</span>';
+          totEl.textContent = "\u20A60";
+          return;
+        }
+        var total = 0;
+        var html = "";
+        for (var i = 0; i < keys.length; i++) {
+          var item = cart[keys[i]];
+          total += item.price * item.qty;
+          html += '<div class="cart-row"><span>' + item.qty + "x " + item.name + "</span>" +
+            '<span><strong>' + naira(item.price * item.qty) + "</strong> " +
+            '<button type="button" class="qty-btn" data-act="dec" data-id="' + item.id + '">-</button>' +
+            '<button type="button" class="qty-btn" data-act="inc" data-id="' + item.id + '">+</button></span></div>';
+        }
+        box.innerHTML = html;
+        totEl.textContent = naira(total);
+      }
+      function drawMenu() {
+        var list = document.getElementById("menuList");
+        if (!list) return;
+        var html = "";
+        for (var i = 0; i < MENU.length; i++) {
+          var m = MENU[i];
+          if (activeCat !== "All" && m.category !== activeCat) continue;
+          html += '<div class="menu-item"><div><strong>' + m.name + "</strong><span>" + m.category + " &bull; " + naira(m.price) + "</span></div>" +
+            '<button type="button" class="add-btn" data-id="' + m.id + '">+ Add</button></div>';
+        }
+        list.innerHTML = html;
+      }
+
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t) return;
+
+        var catBtn = t.closest ? t.closest(".cat-btn") : null;
+        if (catBtn) {
+          activeCat = catBtn.getAttribute("data-cat") || "All";
+          var allCats = document.querySelectorAll(".cat-btn");
+          for (var i = 0; i < allCats.length; i++) {
+            allCats[i].classList.toggle("active", allCats[i] === catBtn);
+          }
+          drawMenu();
+          setStatus("Showing: " + activeCat);
+          return;
+        }
+
+        var addBtn = t.closest ? t.closest(".add-btn") : null;
+        if (addBtn) {
+          var id = addBtn.getAttribute("data-id");
+          for (var j = 0; j < MENU.length; j++) {
+            if (MENU[j].id === id) {
+              var m = MENU[j];
+              if (!cart[id]) cart[id] = { id: m.id, name: m.name, price: m.price, qty: 0 };
+              cart[id].qty += 1;
+              drawCart();
+              setStatus("Added 1x " + m.name);
+              addMsg("Added 1x " + m.name + " (" + naira(m.price) + ").", "bot");
+              return;
+            }
+          }
+        }
+
+        var qtyBtn = t.closest ? t.closest(".qty-btn") : null;
+        if (qtyBtn) {
+          var qid = qtyBtn.getAttribute("data-id");
+          var act = qtyBtn.getAttribute("data-act");
+          if (cart[qid]) {
+            cart[qid].qty += (act === "inc" ? 1 : -1);
+            if (cart[qid].qty <= 0) delete cart[qid];
+            drawCart();
+          }
+        }
       });
-      cartItemsEl.innerHTML = rows.join("");
-      cartTotalEl.textContent = fmt(total);
-    }
 
-    window.gbSelectCategory = function (cat) {
-      activeCategory = cat || "All";
-      renderCategories();
-      renderMenu();
-      setStatus("Showing category: " + activeCategory);
-    };
+      var form = document.getElementById("chatForm");
+      if (form) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var inp = document.getElementById("chatInput");
+          var val = inp ? inp.value.replace(/^\s+|\s+$/g, "") : "";
+          if (!val) return;
+          addMsg(val, "user");
+          inp.value = "";
+          addMsg("Tap + Add on any bowl in Quick Menu, fill your name & WhatsApp, then tap Submit Order & Pay.", "bot");
+        });
+      }
 
-    window.gbAddItem = function (id) {
-      const key = String(id);
-      const item = menu.find(function (m) { return String(m.id || m.name) === key; });
-      if (!item) return;
-      const existing = cart.get(key) || { id: key, name: item.name, price: Number(item.price || 0), qty: 0 };
-      existing.qty += 1;
-      cart.set(key, existing);
-      renderCart();
-      setStatus("Added 1x " + item.name + " (" + fmt(item.price) + ").");
-      addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
-    };
+      var speakBtn = document.getElementById("speakBtn");
+      if (speakBtn) {
+        speakBtn.addEventListener("click", function () {
+          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { setStatus("Voice not supported here; type your order."); return; }
+          var rec = new SR();
+          rec.lang = "en-NG";
+          rec.onresult = function (ev) {
+            var inp = document.getElementById("chatInput");
+            if (inp) inp.value = ev.results[0][0].transcript;
+          };
+          rec.start();
+        });
+      }
 
-    window.gbQty = function (key, delta) {
-      const id = String(key);
-      const existing = cart.get(id);
-      if (!existing) return;
-      existing.qty += Number(delta || 0);
-      if (existing.qty <= 0) cart.delete(id);
-      else cart.set(id, existing);
-      renderCart();
-    };
+      var checkoutBtn = document.getElementById("checkoutBtn");
+      if (checkoutBtn) {
+        checkoutBtn.addEventListener("click", function () {
+          var keys = Object.keys(cart);
+          if (!keys.length) { setStatus("Add at least one item first."); return; }
+          var cname = (document.getElementById("custName").value || "").replace(/^\s+|\s+$/g, "");
+          var cphone = (document.getElementById("custPhone").value || "").replace(/^\s+|\s+$/g, "");
+          if (!cname || !cphone) { setStatus("Enter your name/location and WhatsApp number."); return; }
 
-    function replyToText(text) {
-      const q = String(text || "").toLowerCase();
-      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
-        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
-      } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
-    
+          var items = [];
+          var total = 0;
+          for (var i = 0; i < keys.length; i++) {
+            items.push(cart[keys[i]]);
+            total += cart[keys[i]].price * cart[keys[i]].qty;
+          }
+
+          fetch(SUPABASE_URL + "/rest/v1/orders", {
+            method: "POST",
+            headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify({
+              customer_name: cname, customer_phone: cphone, total: total,
+              items: items, source: "greenbowl21_web", status: "pending_payment"
+            })
+          }).catch(function () {});
+
+          var payBtn = document.getElementById("paystackBtn");
+          var roomBtn = document.getElementById("roomAfterPayBtn");
+          if (payBtn) { payBtn.href = PAYSTACK_CHECKOUT_URL; payBtn.textContent = "Pay " + naira(total) + " on Paystack"; payBtn.style.display = "block"; }
+          if (roomBtn) { roomBtn.href = ATTENTION_ROOM_URL; roomBtn.style.display = "block"; }
+          setStatus("Order saved (" + naira(total) + "). Complete payment on Paystack.");
+          window.open(PAYSTACK_CHECKOUT_URL, "_blank", "noopener");
+        });
+      }
+
+      drawMenu();
+      drawCart();
+    })();
+  </script>
