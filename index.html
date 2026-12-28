@@ -246,161 +246,147 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
-    const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
+    (function () {
+      const SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+      const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
+      const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
 
-    const DEFAULT_MENU = [
-      { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
-      { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
-      { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
-      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 },
-      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 }
-    ];
+      const DEFAULT_MENU = [
+        { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
+        { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
+        { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
+        { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 },
+        { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 }
+      ];
 
-    let menu = DEFAULT_MENU.slice();
-    let activeCategory = "All";
-    const cart = new Map();
+      let menu = DEFAULT_MENU.slice();
+      let activeCategory = "All";
+      const cart = new Map();
 
-    const messagesEl = document.getElementById("messages");
-    const catsEl = document.getElementById("cats");
-    const menuListEl = document.getElementById("menuList");
-    const cartItemsEl = document.getElementById("cartItems");
-    const cartTotalEl = document.getElementById("cartTotal");
-    const statusTextEl = document.getElementById("statusText");
-    const modeBadgeEl = document.getElementById("modeBadge");
-    const paystackBtn = document.getElementById("paystackBtn");
-    const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
+      const messagesEl = document.getElementById("messages");
+      const catsEl = document.getElementById("cats");
+      const menuListEl = document.getElementById("menuList");
+      const cartItemsEl = document.getElementById("cartItems");
+      const cartTotalEl = document.getElementById("cartTotal");
+      const statusTextEl = document.getElementById("statusText");
+      const modeBadgeEl = document.getElementById("modeBadge");
+      const paystackBtn = document.getElementById("paystackBtn");
+      const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
 
-    function fmt(n) {
-      return "\u20A6" + Number(n || 0).toLocaleString("en-NG");
-    }
-
-    function addMsg(text, sender) {
-      if (!messagesEl) return;
-      const div = document.createElement("div");
-      div.className = "msg " + (sender || "bot");
-      div.textContent = text;
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    function setCategory(cat) {
-      activeCategory = cat || "All";
-      renderCategories();
-      renderMenu();
-      if (statusTextEl) statusTextEl.textContent = "Showing category: " + activeCategory;
-    }
-
-    function renderCategories() {
-      if (!catsEl) return;
-      const cats = ["All", "Bowls", "Drinks", "Bundles", "Add-ons"];
-      menu.forEach(function (m) {
-        const c = m && m.category ? String(m.category) : "Meals";
-        if (cats.indexOf(c) === -1) cats.push(c);
-      });
-      catsEl.innerHTML = "";
-      cats.forEach(function (cat) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.addEventListener("click", function () { setCategory(cat); });
-        catsEl.appendChild(btn);
-      });
-    }
-
-    function addItemToCart(item) {
-      if (!item) return;
-      const key = String(item.id || item.name);
-      const existing = cart.get(key) || { id: key, name: item.name, price: Number(item.price || 0), qty: 0 };
-      existing.qty += 1;
-      cart.set(key, existing);
-      renderCart();
-      if (statusTextEl) statusTextEl.textContent = "Added 1x " + item.name + " (" + fmt(item.price) + ").";
-      addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
-    }
-
-    function changeQty(key, delta) {
-      const existing = cart.get(String(key));
-      if (!existing) return;
-      existing.qty += delta;
-      if (existing.qty <= 0) cart.delete(String(key));
-      else cart.set(String(key), existing);
-      renderCart();
-    }
-
-    function renderMenu() {
-      if (!menuListEl) return;
-      const filtered = activeCategory === "All"
-        ? menu
-        : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
-      menuListEl.innerHTML = "";
-      filtered.forEach(function (item) {
-        const row = document.createElement("div");
-        row.className = "menu-item";
-        row.innerHTML = "<div><strong>" + item.name + "</strong><span>" + (item.category || "Meals") + " &bull; " + fmt(item.price) + "</span></div>";
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "add-btn";
-        btn.textContent = "+ Add";
-        btn.addEventListener("click", function () { addItemToCart(item); });
-        row.appendChild(btn);
-        menuListEl.appendChild(row);
-      });
-    }
-
-    function renderCart() {
-      if (!cartItemsEl || !cartTotalEl) return;
-      if (!cart.size) {
-        cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
-        cartTotalEl.textContent = "\u20A60";
-        return;
+      function fmt(n) {
+        return "\u20A6" + Number(n || 0).toLocaleString("en-NG");
       }
-      let total = 0;
-      cartItemsEl.innerHTML = "";
-      cart.forEach(function (item, key) {
-        total += item.price * item.qty;
+
+      function addMsg(text, sender) {
+        if (!messagesEl) return;
         const div = document.createElement("div");
-        div.className = "cart-row";
+        div.className = "msg " + (sender || "bot");
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
 
-        const label = document.createElement("span");
-        label.textContent = item.qty + "x " + item.name;
+      function setCategory(cat) {
+        activeCategory = cat || "All";
+        renderCategories();
+        renderMenu();
+        if (statusTextEl) statusTextEl.textContent = "Showing category: " + activeCategory;
+      }
 
-        const right = document.createElement("span");
-        const priceEl = document.createElement("strong");
-        priceEl.textContent = fmt(item.price * item.qty);
+      function renderCategories() {
+        if (!catsEl) return;
+        const cats = ["All", "Bowls", "Drinks", "Bundles", "Add-ons"];
+        menu.forEach(function (m) {
+          const c = m && m.category ? String(m.category) : "Meals";
+          if (cats.indexOf(c) === -1) cats.push(c);
+        });
+        catsEl.innerHTML = "";
+        cats.forEach(function (cat) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", function () { setCategory(cat); });
+          catsEl.appendChild(btn);
+        });
+      }
 
-        const decBtn = document.createElement("button");
-        decBtn.type = "button";
-        decBtn.className = "qty-btn";
-        decBtn.textContent = "-";
-        decBtn.addEventListener("click", function () { changeQty(key, -1); });
+      function addItemToCart(item) {
+        if (!item) return;
+        const key = String(item.id || item.name);
+        const existing = cart.get(key) || { id: key, name: item.name, price: Number(item.price || 0), qty: 0 };
+        existing.qty += 1;
+        cart.set(key, existing);
+        renderCart();
+        if (statusTextEl) statusTextEl.textContent = "Added 1x " + item.name + " (" + fmt(item.price) + ").";
+        addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
+      }
 
-        const incBtn = document.createElement("button");
-        incBtn.type = "button";
-        incBtn.className = "qty-btn";
-        incBtn.textContent = "+";
-        incBtn.addEventListener("click", function () { changeQty(key, 1); });
+      function changeQty(key, delta) {
+        const existing = cart.get(String(key));
+        if (!existing) return;
+        existing.qty += delta;
+        if (existing.qty <= 0) cart.delete(String(key));
+        else cart.set(String(key), existing);
+        renderCart();
+      }
 
-        right.appendChild(priceEl);
-        right.appendChild(decBtn);
-        right.appendChild(incBtn);
-        div.appendChild(label);
-        div.appendChild(right);
-        cartItemsEl.appendChild(div);
-      });
-      cartTotalEl.textContent = fmt(total);
-    }
+      function renderMenu() {
+        if (!menuListEl) return;
+        const filtered = activeCategory === "All"
+          ? menu
+          : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
+        menuListEl.innerHTML = "";
+        filtered.forEach(function (item) {
+          const row = document.createElement("div");
+          row.className = "menu-item";
+          row.innerHTML = "<div><strong>" + item.name + "</strong><span>" + (item.category || "Meals") + " &bull; " + fmt(item.price) + "</span></div>";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "add-btn";
+          btn.textContent = "+ Add";
+          btn.addEventListener("click", function () { addItemToCart(item); });
+          row.appendChild(btn);
+          menuListEl.appendChild(row);
+        });
+      }
 
-    function replyToText(text) {
-      const q = String(text || "").toLowerCase();
-      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !==
-<button id="pingBtn" type="button" style="padding:12px 16px;background:#f59e0b;color:#111;font-weight:700;">Test + Add</button>
-<div id="pingOut">Waiting...</div>
-<script>
-  document.getElementById("pingBtn").addEventListener("click", function () {
-    document.getElementById("pingOut").textContent = "Clicked at " + new Date().toLocaleTimeString();
-  });
-</script> 
+      function renderCart() {
+        if (!cartItemsEl || !cartTotalEl) return;
+        if (!cart.size) {
+          cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
+          cartTotalEl.textContent = "\u20A60";
+          return;
+        }
+        let total = 0;
+        cartItemsEl.innerHTML = "";
+        cart.forEach(function (item, key) {
+          total += item.price * item.qty;
+          const div = document.createElement("div");
+          div.className = "cart-row";
+
+          const label = document.createElement("span");
+          label.textContent = item.qty + "x " + item.name;
+
+          const right = document.createElement("span");
+          const priceEl = document.createElement("strong");
+          priceEl.textContent = fmt(item.price * item.qty);
+
+          const decBtn = document.createElement("button");
+          decBtn.type = "button";
+          decBtn.className = "qty-btn";
+          decBtn.textContent = "-";
+          decBtn.addEventListener("click", function () { changeQty(key, -1); });
+
+          const incBtn = document.createElement("button");
+          incBtn.type = "button";
+          incBtn.className = "qty-btn";
+          incBtn.textContent = "+";
+          incBtn.addEventListener("click", function () { changeQty(key, 1); });
+
+          right.appendChild(priceEl);
+          right.appendChild(decBtn);
+          right.appendChild(incBtn);
+          div.appendChild(label);
+    
