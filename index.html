@@ -140,7 +140,7 @@
         <h2>GreenBowl Grill &amp; Bites — Freshly Fired for Ilesa &amp; Campus Hubs</h2>
         <p>Order bowls today for campus delivery, and lock in early launch updates for our upcoming Grill &amp; Bites hub around Ace Eateries.</p>
       </div>
-      <a class="btn btn-gold" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
+      <a class="btn btn-gold" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2" target="_blank" rel="noopener">
         Join Launch Waitlist &amp; Room
       </a>
     </div>
@@ -152,17 +152,25 @@
           <small>Campus 21 &bull; Mesxent Global Ventures (RC: 8916513)</small>
         </div>
         <div class="top-actions">
-          <a class="btn btn-room" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">
+          <a class="btn btn-room" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2" target="_blank" rel="noopener">
             Customer Attention Room
           </a>
-          <span class="mode-pill" id="modeBadge">Connecting...</span>
+          <span class="mode-pill" id="modeBadge">Menu Ready</span>
         </div>
       </div>
 
       <div class="grid">
         <div class="chat-col">
-          <div class="messages" id="messages"></div>
-          <div class="cats" id="cats"></div>
+          <div class="messages" id="messages">
+            <div class="msg bot">Welcome to GreenBowl 21! Tap a category below, click + Add on any bowl, or type your order.</div>
+          </div>
+          <div class="cats" id="cats">
+            <button type="button" class="cat-btn active" data-cat="All">All</button>
+            <button type="button" class="cat-btn" data-cat="Bowls">Bowls</button>
+            <button type="button" class="cat-btn" data-cat="Drinks">Drinks</button>
+            <button type="button" class="cat-btn" data-cat="Bundles">Bundles</button>
+            <button type="button" class="cat-btn" data-cat="Add-ons">Add-ons</button>
+          </div>
           <form class="composer" id="chatForm">
             <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order..." autocomplete="off" />
             <button class="btn btn-send" type="submit">Send</button>
@@ -173,7 +181,13 @@
         <div class="order-col">
           <div>
             <strong style="font-size:14px;">Quick Menu</strong>
-            <div class="menu-list" id="menuList"></div>
+            <div class="menu-list" id="menuList">
+              <div class="menu-item"><div><strong>Campus 21 Green Bowl</strong><span>Bowls &bull; &#8358;2,500</span></div><button type="button" class="add-btn" data-id="gb-1">+ Add</button></div>
+              <div class="menu-item"><div><strong>Grilled Chicken Protein Bowl</strong><span>Bowls &bull; &#8358;3,800</span></div><button type="button" class="add-btn" data-id="gb-2">+ Add</button></div>
+              <div class="menu-item"><div><strong>Cucumber &amp; Mint Cooler</strong><span>Drinks &bull; &#8358;1,200</span></div><button type="button" class="add-btn" data-id="gb-3">+ Add</button></div>
+              <div class="menu-item"><div><strong>Hostel Group Pack (5 Bowls)</strong><span>Bundles &bull; &#8358;11,500</span></div><button type="button" class="add-btn" data-id="gb-5">+ Add</button></div>
+              <div class="menu-item"><div><strong>Pepper &amp; Spice Combo Pack</strong><span>Add-ons &bull; &#8358;900</span></div><button type="button" class="add-btn" data-id="gb-4">+ Add</button></div>
+            </div>
           </div>
 
           <div class="cart-box">
@@ -186,7 +200,7 @@
             <a class="btn btn-pay" id="paystackBtn" href="https://paystack.shop/pay/greenbowl-21-campus-ordering" target="_blank" rel="noopener" style="display:none;">
               Complete Payment on Paystack
             </a>
-            <a class="btn btn-wa" id="roomAfterPayBtn" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener" style="display:none;">
+            <a class="btn btn-wa" id="roomAfterPayBtn" href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2" target="_blank" rel="noopener" style="display:none;">
               Join Customer Attention Room (After Payment)
             </a>
             <div class="status" id="statusText"></div>
@@ -224,7 +238,7 @@
     <div class="footer">
       GreenBowl 21 by Mesxent Global Ventures &bull;
       <a href="https://paystack.shop/pay/greenbowl-21-campus-ordering" target="_blank" rel="noopener">Campus Ordering</a> &bull;
-      <a href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Attention Room</a> &bull;
+      <a href="https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2" target="_blank" rel="noopener">Attention Room</a> &bull;
       <a href="https://selar.com/lean-startup-from-scratch-" target="_blank" rel="noopener">Lean Strategy Guide</a> &bull;
       <a href="admin.html">Open Admin Console</a>
     </div>
@@ -236,19 +250,17 @@
     const PAYSTACK_CHECKOUT_URL = "https://paystack.shop/pay/greenbowl-21-campus-ordering";
     const ATTENTION_ROOM_URL = "https://chat.whatsapp.com/CfRl32Lu4a364X4Lg3sMIT?s=cl&p=a&iam=2";
 
-    const FALLBACK_MENU = [
+    const DEFAULT_MENU = [
       { id: "gb-1", name: "Campus 21 Green Bowl", category: "Bowls", price: 2500 },
       { id: "gb-2", name: "Grilled Chicken Protein Bowl", category: "Bowls", price: 3800 },
       { id: "gb-3", name: "Cucumber & Mint Cooler", category: "Drinks", price: 1200 },
-      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 },
-      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 }
+      { id: "gb-5", name: "Hostel Group Pack (5 Bowls)", category: "Bundles", price: 11500 },
+      { id: "gb-4", name: "Pepper & Spice Combo Pack", category: "Add-ons", price: 900 }
     ];
 
-    let menu = [...FALLBACK_MENU];
+    let menu = DEFAULT_MENU.slice();
     let activeCategory = "All";
     const cart = new Map();
-    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
-    const fmt = (n) => "\u20A6" + Number(n || 0).toLocaleString("en-NG");
 
     const messagesEl = document.getElementById("messages");
     const catsEl = document.getElementById("cats");
@@ -260,39 +272,53 @@
     const paystackBtn = document.getElementById("paystackBtn");
     const roomAfterPayBtn = document.getElementById("roomAfterPayBtn");
 
-    function addMsg(text, sender = "bot") {
+    function fmt(n) {
+      return "\u20A6" + Number(n || 0).toLocaleString("en-NG");
+    }
+
+    function addMsg(text, sender) {
       const div = document.createElement("div");
-      div.className = `msg ${sender}`;
+      div.className = "msg " + (sender || "bot");
       div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
     function renderCategories() {
-      const cats = ["All", ...new Set(menu.map((m) => m.category || "Meals"))];
+      const cats = ["All"];
+      menu.forEach(function (m) {
+        const c = m.category || "Meals";
+        if (cats.indexOf(c) === -1) cats.push(c);
+      });
       catsEl.innerHTML = "";
-      cats.forEach((cat) => {
+      cats.forEach(function (cat) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
         btn.textContent = cat;
-        btn.onclick = () => { activeCategory = cat; renderCategories(); renderMenu(); };
+        btn.onclick = function () {
+          activeCategory = cat;
+          renderCategories();
+          renderMenu();
+        };
         catsEl.appendChild(btn);
       });
     }
 
     function renderMenu() {
-      const filtered = activeCategory === "All" ? menu : menu.filter((m) => (m.category || "Meals") === activeCategory);
+      const filtered = activeCategory === "All"
+        ? menu
+        : menu.filter(function (m) { return (m.category || "Meals") === activeCategory; });
       menuListEl.innerHTML = "";
-      filtered.forEach((item) => {
+      filtered.forEach(function (item) {
         const row = document.createElement("div");
         row.className = "menu-item";
-        row.innerHTML = `<div><strong>${item.name}</strong><span>${item.category || "Meals"} &bull; ${fmt(item.price)}</span></div>`;
+        row.innerHTML = "<div><strong>" + item.name + "</strong><span>" + (item.category || "Meals") + " &bull; " + fmt(item.price) + "</span></div>";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "add-btn";
         btn.textContent = "+ Add";
-        btn.onclick = () => addToCart(item);
+        btn.onclick = function () { addToCart(item); };
         row.appendChild(btn);
         menuListEl.appendChild(row);
       });
@@ -304,106 +330,62 @@
       existing.qty += 1;
       cart.set(key, existing);
       renderCart();
-      addMsg(`Added 1x ${item.name} (${fmt(item.price)}).`);
+      addMsg("Added 1x " + item.name + " (" + fmt(item.price) + ").", "bot");
     }
 
     function renderCart() {
       if (!cart.size) {
-        cartItemsEl.innerHTML = `<span class="muted">No items added yet.</span>`;
+        cartItemsEl.innerHTML = '<span class="muted">No items added yet.</span>';
         cartTotalEl.textContent = "\u20A60";
         return;
       }
       let total = 0;
       cartItemsEl.innerHTML = "";
-      cart.forEach((item) => {
+      cart.forEach(function (item) {
         total += item.price * item.qty;
         const div = document.createElement("div");
         div.className = "cart-row";
-        div.innerHTML = `<span>${item.qty}x ${item.name}</span><strong>${fmt(item.price * item.qty)}</strong>`;
+        div.innerHTML = "<span>" + item.qty + "x " + item.name + "</span><strong>" + fmt(item.price * item.qty) + "</strong>";
         cartItemsEl.appendChild(div);
       });
       cartTotalEl.textContent = fmt(total);
     }
 
     function replyToText(text) {
-      const q = text.toLowerCase();
-      if (q.includes("grill") || q.includes("soon") || q.includes("ilesa")) {
-        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.");
-      } else if (q.includes("menu") || q.includes("price") || q.includes("bowl") || q.includes("food")) {
-        addMsg(`Menu:\n${menu.map((m) => `\u2022 ${m.name} \u2014 ${fmt(m.price)}`).join("\n")}`);
+      const q = String(text || "").toLowerCase();
+      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
+        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
+      } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
+        addMsg("Menu:\n" + menu.map(function (m) { return "\u2022 " + m.name + " \u2014 " + fmt(m.price); }).join("\n"), "bot");
       } else {
-        addMsg("Tap + Add on any bowl, enter your name & WhatsApp number, then tap Submit Order & Pay.");
+        addMsg("Tap + Add on any bowl in Quick Menu, enter your name & WhatsApp number, then tap Submit Order & Pay.", "bot");
       }
     }
 
     async function loadLiveData() {
+      const headers = { apikey: SUPABASE_ANON_KEY };
       try {
-        const [menuRes, mediaRes, testRes, pressRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/menu_items?select=*&active=eq.true&order=name.asc`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/media_updates?select=*&active=eq.true&order=created_at.desc`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/testimonials?select=*&active=eq.true&order=created_at.desc`, { headers }),
-          fetch(`${SUPABASE_URL}/rest/v1/press_releases?select=*&active=eq.true&order=published_date.desc`, { headers })
-        ]);
-
+        const menuRes = await fetch(SUPABASE_URL + "/rest/v1/menu_items?select=*&order=name.asc", { headers: headers });
         if (menuRes.ok) {
           const rows = await menuRes.json();
-          if (Array.isArray(rows) && rows.length) {
-            menu = rows;
+          const activeRows = Array.isArray(rows) ? rows.filter(function (r) { return r && r.active !== false && r.name; }) : [];
+          if (activeRows.length) {
+            menu = activeRows;
             modeBadgeEl.textContent = "Live Supabase Menu";
             renderCategories();
             renderMenu();
-          } else {
-            modeBadgeEl.textContent = "Demo Menu Mode";
           }
-        } else {
-          modeBadgeEl.textContent = "Demo Menu Mode";
         }
+      } catch (_) {}
 
+      try {
+        const mediaRes = await fetch(SUPABASE_URL + "/rest/v1/media_updates?select=*&order=created_at.desc", { headers: headers });
         if (mediaRes.ok) {
-          const media = await mediaRes.json();
-          if (Array.isArray(media) && media.length) {
-            document.getElementById("mediaGrid").innerHTML = media.map((m) => {
-              let embed = `<img src="${m.media_url}" alt="${m.title}" loading="lazy" />`;
+          const media = (await mediaRes.json()).filter(function (m) { return m && m.active !== false; });
+          if (media.length) {
+            document.getElementById("mediaGrid").innerHTML = media.map(function (m) {
+              let embed = '<img src="' + m.media_url + '" alt="' + (m.title || "") + '" loading="lazy" />';
               if (m.media_type === "video") {
-                if (m.media_url.includes("youtube.com") || m.media_url.includes("youtu.be")) {
-                  const idMatch = m.media_url.match(/(?:v=|youtu\.be\/)([^&?]+)/);
-                  embed = `<iframe src="https://www.youtube.com/embed/${idMatch ? idMatch[1] : ""}" allowfullscreen></iframe>`;
-                } else {
-                  embed = `<video src="${m.media_url}" controls playsinline></video>`;
-                }
-              }
-              return `<div class="card">${embed}<strong>${m.title}</strong><p class="muted">${m.caption || ""}</p></div>`;
-            }).join("");
-          }
-        }
-
-        if (testRes.ok) {
-          const tests = await testRes.json();
-          if (Array.isArray(tests) && tests.length) {
-            document.getElementById("testimonialGrid").innerHTML = tests.map((t) =>
-              `<div class="card"><p style="font-size:14px;margin-bottom:8px;">&ldquo;${t.quote}&rdquo;</p><strong>${t.author_name}</strong><div class="muted">${t.location || ""}</div></div>`
-            ).join("");
-          }
-        }
-
-        if (pressRes.ok) {
-          const press = await pressRes.json();
-          if (Array.isArray(press) && press.length) {
-            document.getElementById("pressGrid").innerHTML = press.map((p) =>
-              `<div class="card"><small class="muted">${p.published_date || ""}</small><strong style="display:block;margin:4px 0;">${p.headline}</strong><p class="muted">${p.summary}</p></div>`
-            ).join("");
-          }
-        }
-      } catch (_) {
-        modeBadgeEl.textContent = "Demo Menu Mode";
-      }
-    }
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = document.getElementById("chatInput").value.trim();
-      if (!val) return;
-      addMsg(val, "user");
-      document.getElementById("chatInput").value = "";
-      replyToText(val);
-    })
+                if (String(m.media_url).indexOf("youtube.com") !== -1 || String(m.media_url).indexOf("youtu.be") !== -1) {
+                  const match = String(m.media_url).match(/(?:v=|youtu\.be\/)([^&?]+)/);
+                  embed 
