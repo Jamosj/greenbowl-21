@@ -165,7 +165,13 @@
           <div class="messages" id="messages">
             <div class="msg bot">Welcome to GreenBowl 21! Tap a category below, click + Add on any bowl, or type your order.</div>
           </div>
-          <div class="cats" id="cats"></div>
+          <div class="cats" id="cats">
+            <button type="button" class="cat-btn active" data-cat="All">All</button>
+            <button type="button" class="cat-btn" data-cat="Bowls">Bowls</button>
+            <button type="button" class="cat-btn" data-cat="Drinks">Drinks</button>
+            <button type="button" class="cat-btn" data-cat="Bundles">Bundles</button>
+            <button type="button" class="cat-btn" data-cat="Add-ons">Add-ons</button>
+          </div>
           <form class="composer" id="chatForm">
             <input id="chatInput" type="text" placeholder="Tap a menu category above or type your order..." autocomplete="off" />
             <button class="btn btn-send" type="submit">Send</button>
@@ -176,7 +182,13 @@
         <div class="order-col">
           <div>
             <strong style="font-size:14px;">Quick Menu</strong>
-            <div class="menu-list" id="menuList"></div>
+            <div class="menu-list" id="menuList">
+              <div class="menu-item" data-cat="Bowls"><div><strong>Campus 21 Green Bowl</strong><span>Bowls &bull; &#8358;2,500</span></div><button type="button" class="add-btn" data-id="gb-1">+ Add</button></div>
+              <div class="menu-item" data-cat="Bowls"><div><strong>Grilled Chicken Protein Bowl</strong><span>Bowls &bull; &#8358;3,800</span></div><button type="button" class="add-btn" data-id="gb-2">+ Add</button></div>
+              <div class="menu-item" data-cat="Drinks"><div><strong>Cucumber &amp; Mint Cooler</strong><span>Drinks &bull; &#8358;1,200</span></div><button type="button" class="add-btn" data-id="gb-3">+ Add</button></div>
+              <div class="menu-item" data-cat="Bundles"><div><strong>Hostel Group Pack (5 Bowls)</strong><span>Bundles &bull; &#8358;11,500</span></div><button type="button" class="add-btn" data-id="gb-5">+ Add</button></div>
+              <div class="menu-item" data-cat="Add-ons"><div><strong>Pepper &amp; Spice Combo Pack</strong><span>Add-ons &bull; &#8358;900</span></div><button type="button" class="add-btn" data-id="gb-4">+ Add</button></div>
+            </div>
           </div>
 
           <div class="cart-box">
@@ -384,34 +396,4 @@
 
     function replyToText(text) {
       const q = String(text || "").toLowerCase();
-      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
-        addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
-      } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
-        addMsg("Menu:\n" + menu.map(function (m) { return "\u2022 " + m.name + " \u2014 " + fmt(m.price); }).join("\n"), "bot");
-      } else {
-        addMsg("Tap + Add on any bowl in Quick Menu, enter your name & WhatsApp number, then tap Submit Order & Pay.", "bot");
-      }
-    }
-
-    async function loadLiveData() {
-      const headers = { apikey: SUPABASE_ANON_KEY };
-      try {
-        const menuRes = await fetch(SUPABASE_URL + "/rest/v1/menu_items?select=*&order=name.asc", { headers: headers });
-        if (menuRes.ok) {
-          const rows = await menuRes.json();
-          const activeRows = Array.isArray(rows) ? rows.filter(function (r) { return r && r.active !== false && r.name; }) : [];
-          if (activeRows.length) {
-            menu = activeRows;
-            if (modeBadgeEl) modeBadgeEl.textContent = "Live Supabase Menu";
-            renderCategories();
-            renderMenu();
-          }
-        }
-      } catch (_) {}
-
-      try {
-        const mediaRes = await fetch(SUPABASE_URL + "/rest/v1/media_updates?select=*&order=created_at.desc", { headers: headers });
-        if (mediaRes.ok) {
-          const media = (await mediaRes.json()).filter(function (m) { return m && m.active !== false; });
-          if (media.length) {
-            docume
+      if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== 
