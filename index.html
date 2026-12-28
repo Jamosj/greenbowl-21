@@ -269,6 +269,17 @@
         var el = document.getElementById("statusText");
         if (el) el.textContent = msg;
       }
+      function setBadge(msg) {
+        var el = document.getElementById("modeBadge");
+        if (el) el.textContent = msg;
+      }
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
       function addMsg(text, who) {
         var box = document.getElementById("messages");
         if (!box) return;
@@ -277,6 +288,22 @@
         d.textContent = text;
         box.appendChild(d);
         box.scrollTop = box.scrollHeight;
+      }
+      function drawCategories() {
+        var box = document.getElementById("cats");
+        if (!box) return;
+        var cats = ["All", "Bowls", "Drinks", "Bundles", "Add-ons"];
+        for (var i = 0; i < MENU.length; i++) {
+          var c = MENU[i] && MENU[i].category ? String(MENU[i].category) : "Meals";
+          if (cats.indexOf(c) === -1) cats.push(c);
+        }
+        var html = "";
+        for (var j = 0; j < cats.length; j++) {
+          var cat = cats[j];
+          var cls = "cat-btn" + (cat === activeCat ? " active" : "");
+          html += '<button type="button" class="' + cls + '" data-cat="' + esc(cat) + '">' + esc(cat) + "</button>";
+        }
+        box.innerHTML = html;
       }
       function drawCart() {
         var box = document.getElementById("cartItems");
@@ -293,10 +320,10 @@
         for (var i = 0; i < keys.length; i++) {
           var item = cart[keys[i]];
           total += item.price * item.qty;
-          html += '<div class="cart-row"><span>' + item.qty + "x " + item.name + "</span>" +
+          html += '<div class="cart-row"><span>' + item.qty + "x " + esc(item.name) + "</span>" +
             '<span><strong>' + naira(item.price * item.qty) + "</strong> " +
-            '<button type="button" class="qty-btn" data-act="dec" data-id="' + item.id + '">-</button>' +
-            '<button type="button" class="qty-btn" data-act="inc" data-id="' + item.id + '">+</button></span></div>';
+            '<button type="button" class="qty-btn" data-act="dec" data-id="' + esc(item.id) + '">-</button>' +
+            '<button type="button" class="qty-btn" data-act="inc" data-id="' + esc(item.id) + '">+</button></span></div>';
         }
         box.innerHTML = html;
         totEl.textContent = naira(total);
@@ -307,9 +334,11 @@
         var html = "";
         for (var i = 0; i < MENU.length; i++) {
           var m = MENU[i];
-          if (activeCat !== "All" && m.category !== activeCat) continue;
-          html += '<div class="menu-item"><div><strong>' + m.name + "</strong><span>" + m.category + " &bull; " + naira(m.price) + "</span></div>" +
-            '<button type="button" class="add-btn" data-id="' + m.id + '">+ Add</button></div>';
+          var cat = m.category || "Meals";
+          if (activeCat !== "All" && cat !== activeCat) continue;
+          var id = String(m.id || m.name);
+          html += '<div class="menu-item"><div><strong>' + esc(m.name) + "</strong><span>" + esc(cat) + " &bull; " + naira(m.price) + "</span></div>" +
+            '<button type="button" class="add-btn" data-id="' + esc(id) + '">+ Add</button></div>';
         }
         list.innerHTML = html;
       }
@@ -321,10 +350,7 @@
         var catBtn = t.closest ? t.closest(".cat-btn") : null;
         if (catBtn) {
           activeCat = catBtn.getAttribute("data-cat") || "All";
-          var allCats = document.querySelectorAll(".cat-btn");
-          for (var i = 0; i < allCats.length; i++) {
-            allCats[i].classList.toggle("active", allCats[i] === catBtn);
-          }
+          drawCategories();
           drawMenu();
           setStatus("Showing: " + activeCat);
           return;
@@ -334,10 +360,11 @@
         if (addBtn) {
           var id = addBtn.getAttribute("data-id");
           for (var j = 0; j < MENU.length; j++) {
-            if (MENU[j].id === id) {
-              var m = MENU[j];
-              if (!cart[id]) cart[id] = { id: m.id, name: m.name, price: m.price, qty: 0 };
-              cart[id].qty += 1;
+            var m = MENU[j];
+            if (String(m.id || m.name) === id) {
+              var key = String(m.id || m.name);
+              if (!cart[key]) cart[key] = { id: key, name: m.name, price: Number(m.price || 0), qty: 0 };
+              cart[key].qty += 1;
               drawCart();
               setStatus("Added 1x " + m.name);
               addMsg("Added 1x " + m.name + " (" + naira(m.price) + ").", "bot");
@@ -358,6 +385,21 @@
         }
       });
 
+      function replyToText(text) {
+        var q = String(text || "").toLowerCase();
+        if (q.indexOf("grill") !== -1 || q.indexOf("soon") !== -1 || q.indexOf("ilesa") !== -1) {
+          addMsg("GreenBowl Grill & Bites is coming soon to town! Tap Join Launch Waitlist & Room above.", "bot");
+        } else if (q.indexOf("menu") !== -1 || q.indexOf("price") !== -1 || q.indexOf("bowl") !== -1 || q.indexOf("food") !== -1) {
+          var lines = [];
+          for (var i = 0; i < MENU.length; i++) {
+            lines.push("\u2022 " + MENU[i].name + " \u2014 " + naira(MENU[i].price));
+          }
+          addMsg("Menu:\n" + lines.join("\n"), "bot");
+        } else {
+          addMsg("Tap + Add on any bowl in Quick Menu, fill your name & WhatsApp, then tap Submit Order & Pay.", "bot");
+        }
+      }
+
       var form = document.getElementById("chatForm");
       if (form) {
         form.addEventListener("submit", function (e) {
@@ -367,7 +409,7 @@
           if (!val) return;
           addMsg(val, "user");
           inp.value = "";
-          addMsg("Tap + Add on any bowl in Quick Menu, fill your name & WhatsApp, then tap Submit Order & Pay.", "bot");
+          replyToText(val);
         });
       }
 
@@ -402,6 +444,9 @@
             total += cart[keys[i]].price * cart[keys[i]].qty;
           }
 
+          var payBtn = document.getElementById("paystackBtn");
+          var roomBtn = document.getElementById("roomAfterPayBtn");
+
           fetch(SUPABASE_URL + "/rest/v1/orders", {
             method: "POST",
             headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "return=representation" },
@@ -409,18 +454,129 @@
               customer_name: cname, customer_phone: cphone, total: total,
               items: items, source: "greenbowl21_web", status: "pending_payment"
             })
-          }).catch(function () {});
+          })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (saved) {
+              var ref = saved && saved[0] && saved[0].id ? String(saved[0].id).slice(0, 8) : "LIVE";
+              if (payBtn) {
+                payBtn.href = PAYSTACK_CHECKOUT_URL;
+                payBtn.textContent = "Pay " + naira(total) + " on Paystack (Ref: " + ref + ")";
+                payBtn.style.display = "block";
+              }
+              if (roomBtn) { roomBtn.href = ATTENTION_ROOM_URL; roomBtn.style.display = "block"; }
+              setStatus("Order #" + ref + " saved (" + naira(total) + "). Complete payment on Paystack.");
+            })
+            .catch(function () {
+              if (payBtn) {
+                payBtn.href = PAYSTACK_CHECKOUT_URL;
+                payBtn.textContent = "Pay " + naira(total) + " on Paystack";
+                payBtn.style.display = "block";
+              }
+              if (roomBtn) { roomBtn.href = ATTENTION_ROOM_URL; roomBtn.style.display = "block"; }
+              setStatus("Order ready (" + naira(total) + "). Complete payment on Paystack.");
+            });
 
-          var payBtn = document.getElementById("paystackBtn");
-          var roomBtn = document.getElementById("roomAfterPayBtn");
-          if (payBtn) { payBtn.href = PAYSTACK_CHECKOUT_URL; payBtn.textContent = "Pay " + naira(total) + " on Paystack"; payBtn.style.display = "block"; }
-          if (roomBtn) { roomBtn.href = ATTENTION_ROOM_URL; roomBtn.style.display = "block"; }
-          setStatus("Order saved (" + naira(total) + "). Complete payment on Paystack.");
           window.open(PAYSTACK_CHECKOUT_URL, "_blank", "noopener");
         });
       }
 
+      function loadLiveData() {
+        var headers = { apikey: SUPABASE_ANON_KEY };
+        var anyLive = false;
+
+        fetch(SUPABASE_URL + "/rest/v1/menu_items?select=*&order=name.asc", { headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rows) {
+            if (!Array.isArray(rows)) return;
+            var active = [];
+            for (var i = 0; i < rows.length; i++) {
+              if (rows[i] && rows[i].active !== false && rows[i].name) active.push(rows[i]);
+            }
+            if (active.length) {
+              MENU = active;
+              anyLive = true;
+              setBadge("Live Supabase Menu");
+              drawCategories();
+              drawMenu();
+            }
+          })
+          .catch(function () {});
+
+        fetch(SUPABASE_URL + "/rest/v1/media_updates?select=*&order=created_at.desc", { headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rows) {
+            var box = document.getElementById("mediaGrid");
+            if (!box || !Array.isArray(rows)) return;
+            var html = "";
+            for (var i = 0; i < rows.length; i++) {
+              var m = rows[i];
+              if (!m || m.active === false) continue;
+              var url = String(m.media_url || "");
+              var embed = '<img src="' + esc(url) + '" alt="' + esc(m.title) + '" loading="lazy" />';
+              if (m.media_type === "video") {
+                if (url.indexOf("youtube.com") !== -1 || url.indexOf("youtu.be") !== -1) {
+                  var match = url.match(/(?:v=|youtu\.be\/)([^&?]+)/);
+                  embed = '<iframe src="https://www.youtube.com/embed/' + esc(match ? match[1] : "") + '" allowfullscreen></iframe>';
+                } else {
+                  embed = '<video src="' + esc(url) + '" controls playsinline></video>';
+                }
+              }
+              html += '<div class="card">' + embed + "<strong>" + esc(m.title) + '</strong><p class="muted">' + esc(m.caption) + "</p></div>";
+            }
+            if (html) {
+              box.innerHTML = html;
+              if (!anyLive) setBadge("Supabase Connected");
+            }
+          })
+          .catch(function () {});
+
+        fetch(SUPABASE_URL + "/rest/v1/testimonials?select=*&order=created_at.desc", { headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rows) {
+            var box = document.getElementById("testimonialGrid");
+            if (!box || !Array.isArray(rows)) return;
+            var html = "";
+            for (var i = 0; i < rows.length; i++) {
+              var t = rows[i];
+              if (!t || t.active === false) continue;
+              html += '<div class="card"><p style="font-size:14px;margin-bottom:8px;">&ldquo;' + esc(t.quote) + "&rdquo;</p>" +
+                "<strong>" + esc(t.author_name) + '</strong><div class="muted">' + esc(t.location) + "</div></div>";
+            }
+            if (html) {
+              box.innerHTML = html;
+              if (!anyLive) setBadge("Supabase Connected");
+            }
+          })
+          .catch(function () {});
+
+        fetch(SUPABASE_URL + "/rest/v1/press_releases?select=*&order=published_date.desc", { headers: headers })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (rows) {
+            var box = document.getElementById("pressGrid");
+            if (!box || !Array.isArray(rows)) return;
+            var html = "";
+            for (var i = 0; i < rows.length; i++) {
+              var p = rows[i];
+              if (!p || p.active === false) continue;
+              html += '<div class="card"><small class="muted">' + esc(p.published_date) + "</small>" +
+                '<strong style="display:block;margin:4px 0;">' + esc(p.headline) + '</strong><p class="muted">' + esc(p.summary) + "</p></div>";
+            }
+            if (html) {
+              box.innerHTML = html;
+              if (!anyLive) setBadge("Supabase Connected");
+            }
+          })
+          .catch(function () {});
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("paid") === "1" || params.get("status") === "success") {
+        window.location.replace(ATTENTION_ROOM_URL);
+      }
+
+      drawCategories();
       drawMenu();
       drawCart();
+      loadLiveData();
     })();
   </script>
