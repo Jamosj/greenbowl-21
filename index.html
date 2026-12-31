@@ -578,5 +578,18 @@
       drawMenu();
       drawCart();
       loadLiveData();
+// Auto Self-Ping to VestaScan Ledger in Supabase
+      fetch(SUPABASE_URL + "/rest/v1/ad_impressions", {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brand: "GreenBowl 21",
+          expression_type: "storefront_view",
+          device_info: navigator.userAgent.slice(0, 60),
+          page_source: "greenbowl_index",
+          token_reward: 1,
+          mint_batch_status: "pending"
+        })
+      }).catch(function () {});
     })();
   </script>
