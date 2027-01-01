@@ -3,221 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AGRND Network — Daily AdBot Node &amp; Mining</title>
+  <title>AGRND Network — World's First Agro-Revenue Node &amp; AdBot Super-App</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#0b120e; --card:#14211a; --ink:#eef7f2; --muted:#97b0a2; --gold:#f59e0b; --green:#198754; --purple:#8b5cf6; --border:#24382d; }
+    :root { --bg:#08100c; --surface:#111d16; --card:#17281f; --ink:#f0f9f4; --muted:#95b3a2; --gold:#f59e0b; --green:#198754; --purple:#8b5cf6; --border:#253d30; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); padding:14px; line-height:1.5; }
-    .wrap { max-width:540px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
-    .hero { background:linear-gradient(135deg,#0f5c34,#14211a 60%,#4c1d95); border:1px solid var(--border); border-radius:18px; padding:18px; text-align:center; }
-    .hero h1 { font-size:22px; }
-    .hero p { color:#cfe9da; font-size:13px; margin-top:4px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; }
-    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .stat { background:#0d1611; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:12px; }
+    .wrap { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .hero { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:18px; padding:22px; text-align:center; }
+    .badge { display:inline-block; background:var(--gold); color:#111; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; margin-bottom:8px; text-transform:uppercase; }
+    .hero h1 { font-size:24px; line-height:1.25; }
+    .hero p { color:#d2ebd9; font-size:14px; margin-top:8px; max-width:680px; margin-inline:auto; }
+    .offer-box { background:rgba(245,158,11,0.12); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-top:14px; font-size:13px; color:#fef3c7; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; gap:10px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab-btn { border:1px solid var(--border); background:var(--surface); color:var(--muted); padding:9px 14px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+    .tab-btn.active { background:var(--gold); color:#111; border-color:var(--gold); }
+    input, textarea, select { width:100%; background:#0b140f; color:var(--ink); border:1px solid var(--border); border-radius:9px; padding:10px; font-size:13px; }
+    textarea { min-height:76px; resize:vertical; }
+    .btn { border:none; border-radius:10px; padding:11px 14px; font-weight:800; font-size:13px; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; }
+    .btn-gold { background:var(--gold); color:#111; }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-purple { background:var(--purple); color:#fff; }
+    .btn-dark { background:#23382c; color:var(--ink); }
+    .stat { background:#0c1711; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
     .stat small { color:var(--muted); font-size:11px; display:block; }
-    .stat strong { color:var(--gold); font-size:20px; display:block; margin-top:2px; }
-    input { width:100%; background:#0b120e; color:var(--ink); border:1px solid var(--border); border-radius:10px; padding:11px; font-size:14px; }
-    .btn { width:100%; border:none; border-radius:12px; padding:13px; font-weight:800; font-size:15px; cursor:pointer; }
-    .btn-mine { background:linear-gradient(90deg,var(--green),var(--purple)); color:#fff; }
-    .btn-mine.active { background:var(--gold); color:#111; }
-    .btn-dark { background:#213329; color:var(--ink); font-size:13px; padding:10px; }
-    .bar-bg { width:100%; height:10px; background:#0b120e; border-radius:999px; overflow:hidden; border:1px solid var(--border); }
-    .bar-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--gold)); width:1%; transition:width .3s; }
-    .ad-box { background:#0b120e; border:1px dashed var(--gold); border-radius:12px; padding:12px; text-align:center; font-size:13px; }
-    .ad-box a { color:var(--gold); font-weight:700; text-decoration:none; }
-    .muted { color:var(--muted); font-size:12px; text-align:center; }
-    .status { font-size:12px; color:#7dd3fc; text-align:center; min-height:18px; }
+    .stat strong { color:var(--gold); font-size:20px; display:block; }
+    .ad-box { background:#0a140f; border:1px dashed var(--gold); border-radius:12px; padding:13px; text-align:center; }
+    .post { background:#0d1912; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .hidden { display:none !important; }
+    .status { font-size:12px; color:#7dd3fc; min-height:18px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="hero">
-      <h1>AGRND AdBot Node</h1>
-      <p>Daily Proof-of-Expression Mining &bull; Powered by Mesxent Global Ventures</p>
-    </div>
-
-    <div class="card" id="loginCard">
-      <strong>Join Today's Mining Session</strong>
-      <input id="userHandle" type="text" placeholder="Your Name, @handle or Email" />
-      <input id="userWallet" type="text" placeholder="Polygon Wallet Address (optional for future claim)" />
-      <button type="button" class="btn btn-mine" id="loginBtn">Activate My Device Node</button>
-    </div>
-
-    <div class="card" id="miningCard" style="display:none;">
-      <div class="stats">
-        <div class="stat"><small>Today's Mined</small><strong id="todayEarned">0.00</strong></div>
-        <div class="stat"><small>Daily Device Cap</small><strong id="dailyCapShow">10 AGRND</strong></div>
-        <div class="stat"><small>Ads Distributed</small><strong id="adsCount">0</strong></div>
-        <div class="stat"><small>Node Status</small><strong id="nodeState" style="color:#4ade80;">Ready</strong></div>
+    <!-- PUBLIC LANDING + GODFATHER OFFER -->
+    <div id="authSection">
+      <div class="hero">
+        <span class="badge">Phase 1 &bull; 5,000,000 AGRND Early Supply</span>
+        <h1>The World's First Agro-Revenue Node (AGRND)</h1>
+        <p>Backed by real agribusiness operations at Mesxent Global Ventures (RC: 8916513) and a global Proof-of-Expression AdBot network. Verify your email, activate your device node, share agribusiness insights, play arcade games, and earn AGRND credits daily.</p>
+        <div class="offer-box">
+          <strong>Founding Node Godfather Offer:</strong> Early verified pioneers lock in Phase 1 mining rates (up to <strong>10 AGRND/day</strong> per device) plus <strong>+5 AGRND</strong> bonus for every verified post, engagement, and arcade session before we move toward exchange liquidity.
+        </div>
       </div>
 
-      <small style="color:var(--muted);">Phase 1 Community Supply: <strong id="phaseText">5,000,000 AGRND Pool</strong> (1B Hard Cap)</small>
-      <div class="bar-bg"><div class="bar-fill" id="capBar"></div></div>
+      <div class="grid" style="margin-top:12px;">
+        <div class="card">
+          <h3>Create Account (Email Verification)</h3>
+          <input id="signupEmail" type="email" placeholder="Your Email Address" />
+          <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" />
+          <button type="button" class="btn btn-gold" id="signupBtn">Sign Up &amp; Verify Email</button>
+          <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
+        </div>
 
-      <button type="button" class="btn btn-mine" id="toggleMineBtn">Start Daily Mining &amp; Ad Pings</button>
-      <div class="status" id="statusLine"></div>
-
-      <div class="ad-box" id="liveAdSlot">
-        <strong>Active Network Ad Expression</strong><br />
-        GreenBowl 21 — Fresh healthy bowls &amp; campus bites.<br />
-        <a href="index.html">Visit Storefront</a>
+        <div class="card">
+          <h3>Pioneer Login</h3>
+          <input id="loginEmail" type="email" placeholder="Verified Email Address" />
+          <input id="loginPass" type="password" placeholder="Your Password" />
+          <button type="button" class="btn btn-green" id="loginBtn">Login to My AGRND Node</button>
+          <div class="status" id="authStatus"></div>
+        </div>
       </div>
-
-      <button type="button" class="btn btn-dark" id="logoutBtn">Switch Account</button>
     </div>
 
-    <p class="muted">
-      <a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:700;">Storefront</a> &bull;
-      <a href="adbot.html" style="color:var(--muted);text-decoration:none;">Admin AdBot OS</a>
-    </p>
+    <!-- AUTHENTICATED SUPER-APP DASHBOARD -->
+    <div id="appSection" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="hero" style="padding:14px 18px;text-align:left;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h1 style="font-size:19px;">AGRND Pioneer Dashboard</h1>
+          <span class="muted" id="userBadge">Loading...</span>
+        </div>
+        <div class="row">
+          <a class="btn btn-dark" href="index.html">GreenBowl Storefront</a>
+          <button type="button" class="btn btn-dark" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="mine">1. Mine &amp; AdBot Node</button>
+        <button type="button" class="tab-btn" data-tab="forum">2. Social Forum (+AGRND)</button>
+        <button type="button" class="tab-btn" data-tab="arcade">3. Arcade Games</button>
+        <button type="button" class="tab-btn" data-tab="wallet">4. Wallet &amp; Community</button>
+      </div>
+
+      <div class="status" id="appStatus"></div>
+
+      <!-- TAB 1: MINE & ADBOT -->
+      <div id="tab-mine" class="card">
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+          <div class="stat"><small>Today's Mined</small><strong id="todayEarned">0.00</strong></div>
+          <div class="stat"><small>Daily Device Cap</small><strong id="capShow">10 AGRND</strong></div>
+          <div class="stat"><small>Ads Distributed</small><strong id="adsShared">0</strong></div>
+          <div class="stat"><small>Node Status</small><strong id="nodeStatus" style="color:#4ade80;">Ready</strong></div>
+        </div>
+        <button type="button" class="btn btn-purple" id="toggleMineBtn">Activate Device AdBot &amp; Start Mining</button>
+        <div class="ad-box" id="adSlot">
+          <strong>Live Network Ad Expression</strong>
+          <p class="muted" style="margin:6px 0;">Loading live campaigns from Mesxent AdBot...</p>
+        </div>
+      </div>
+
+      <!-- TAB 2: SOCIAL FORUM -->
+      <div id="tab-forum" class="card hidden">
+        <h3>Agribusiness &amp; Opportunity Forum</h3>
+        <p class="muted">Share insights, farming updates, or business opportunities. Earn <strong>+1.0 AGRND</strong> per post and <strong>+0.2 AGRND</strong> per like.</p>
+        <select id="postCat">
+          <option value="Agribusiness">Agribusiness &amp; Farming</option>
+          <option value="Market Opportunity">Market &amp; Trade Opportunity</option>
+          <option value="GreenBowl & Food">GreenBowl &amp; Food Tech</option>
+          <option value="Web3 & AGRND">Web3, Pi &amp; AGRND Network</option>
+        </select>
+        <textarea id="postContent" placeholder="Write something valuable for the community..."></textarea>
+        <button type="button" class="btn btn-gold" id="submitPostBtn">Publish Post (+1.0 AGRND)</button>
+        <div id="forumFeed" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+      </div>
+
+      <!-- TAB 3: ARCADE GAMES -->
+      <div id="tab-arcade" class="card hidden">
+        <h3>AGRND Play-to-Mint Arcade Hub</h3>
+        <p class="muted">Play featured mini-games to support network activity and claim instant daily arcade credits toward your device cap.</p>
+        <div class="grid">
+          <div class="post">
+            <strong>Agro Harvest Clicker (Quick Session)</strong>
+            <span class="muted">Tap to harvest virtual crops and log a verified proof-of-play session.</span>
+            <div class="row">
+              <button type="button" class="btn btn-green" id="playTapBtn">Tap Harvest (<span id="tapScore">0</span>/10)</button>
+            </div>
+          </div>
+          <div class="post">
+            <strong>External Arcade Games</strong>
+            <span class="muted">Ready to connect your AI-built arcade game URLs directly into this slot anytime.</span>
+            <button type="button" class="btn btn-dark" disabled>Coming Soon: Your Custom Arcade</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: WALLET & COMMUNITY -->
+      <div id="tab-wallet" class="card hidden">
+        <h3>Bind Polygon Wallet &amp; Community Channels</h3>
+        <input id="walletInput" type="text" placeholder="Your Polygon (ERC-20/ERC-1404) Wallet Address (0x...)" />
+        <button type="button" class="btn btn-green" id="saveWalletBtn">Save Wallet Address</button>
+        <div class="row" style="margin-top:8px;">
+          <a class="btn btn-gold" href="https://polygonscan.com/address/0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77" target="_blank" rel="noopener">View AGRND Contract</a>
+          <a class="btn btn-dark" href="https://www.mesxentventureglobal.com.ng" target="_blank" rel="noopener">Mesxent Official Site</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
       var SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
       var SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      var ADS = [
-        { title: "GreenBowl 21 — Healthy Campus Bowls & Drinks", link: "index.html", brand: "GreenBowl 21" },
-        { title: "Lean Startup From Scratch — eBook on Selar", link: "https://selar.com/lean-startup-from-scratch-", brand: "Selar Affiliate / eBooks" },
-        { title: "Mesxent Global Ventures — Agribusiness & Tech", link: "https://www.mesxentventureglobal.com.ng", brand: "Mesxent Global Ventures" }
+      var currentUser = null;
+      var adsList = [
+        { brand: "GreenBowl 21", title: "Fresh Healthy Bowls & Campus Drinks — Order Now", target_link: "index.html" },
+        { brand: "Mesxent Global Ventures", title: "Commercial Agribusiness & Certified Inputs", target_link: "https://www.mesxentventureglobal.com.ng" }
       ];
-
-      var deviceId = localStorage.getItem("agrnd_device_id");
-      if (!deviceId) {
-        deviceId = "dev_" + Math.random().toString(36).slice(2, 11);
-        localStorage.setItem("agrnd_device_id", deviceId);
-      }
-
+      var adIdx = 0;
+      var mineTimer = null;
       var dailyCap = 10;
-      var earnedToday = Number(localStorage.getItem("agrnd_today_" + new Date().toISOString().slice(0, 10)) || "0");
-      var adsShared = Number(localStorage.getItem("agrnd_ads_" + new Date().toISOString().slice(0, 10)) || "0");
-      var miningTimer = null;
-      var adIndex = 0;
+      var earnedToday = 0;
+      var adsShared = 0;
+      var tapScore = 0;
 
-      function setStatus(msg) { document.getElementById("statusLine").textContent = msg; }
+      function setAuthStatus(m) { document.getElementById("authStatus").textContent = m; }
+      function setAppStatus(m) { document.getElementById("appStatus").textContent = m; }
+      function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
-      function updateUI() {
+      function updateStatsUI() {
         document.getElementById("todayEarned").textContent = earnedToday.toFixed(2);
-        document.getElementById("dailyCapShow").textContent = dailyCap + " AGRND";
-        document.getElementById("adsCount").textContent = String(adsShared);
-        var pct = Math.min(100, (earnedToday / dailyCap) * 100);
-        document.getElementById("capBar").style.width = pct + "%";
+        document.getElementById("capShow").textContent = dailyCap + " AGRND";
+        document.getElementById("adsShared").textContent = String(adsShared);
       }
 
-      function showLoggedIn() {
-        document.getElementById("loginCard").style.display = "none";
-        document.getElementById("miningCard").style.display = "flex";
-        updateUI();
+      function rewardUser(amount, type) {
+        if (!currentUser) return;
+        if (earnedToday >= dailyCap) { setAppStatus("Daily cap of " + dailyCap + " AGRND reached!"); return; }
+        earnedToday = Math.min(dailyCap, earnedToday + amount);
+        updateStatsUI();
+        sb.from("agrnd_rewards_log").insert([{ user_email: currentUser.email, action_type: type, agrnd_amount: amount }]).then(function () {});
+        sb.from("ad_impressions").insert([{ brand: "AGRND Network", expression_type: type, device_info: currentUser.email, page_source: "node_superapp", token_reward: amount, mint_batch_status: "pending" }]).then(function () {});
       }
 
-      function loadSettings() {
-        fetch(SUPABASE_URL + "/rest/v1/adbot_settings?id=eq.1&select=*", { headers: { apikey: SUPABASE_ANON_KEY } })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (rows) {
-            if (rows && rows[0]) {
-              dailyCap = Number(rows[0].daily_cap_per_device || 10);
-              updateUI();
-            }
-          }).catch(function () {});
+      function loadAds() {
+        sb.from("adbot_campaigns").select("*").eq("status", "active").limit(20).then(function (res) {
+          if (res.data && res.data.length) adsList = res.data;
+        });
       }
 
-      function sendPing() {
-        if (earnedToday >= dailyCap) {
-          stopMining();
-          setStatus("Daily cap of " + dailyCap + " AGRND reached! Come back tomorrow.");
-          return;
-        }
-        var ad = ADS[adIndex % ADS.length];
-        adIndex++;
-        document.getElementById("liveAdSlot").innerHTML =
-          '<strong>Active Ad Expression</strong><br />' + ad.title + '<br /><a href="' + ad.link + '" target="_blank" rel="noopener">Open Offer</a>';
-
-        var reward = 0.5;
-        earnedToday = Math.min(dailyCap, earnedToday + reward);
-        adsShared++;
-        var dayKey = new Date().toISOString().slice(0, 10);
-        localStorage.setItem("agrnd_today_" + dayKey, String(earnedToday));
-        localStorage.setItem("agrnd_ads_" + dayKey, String(adsShared));
-        updateUI();
-
-        var handle = localStorage.getItem("agrnd_user_handle") || "anon_miner";
-        var wallet = localStorage.getItem("agrnd_user_wallet") || "";
-
-        fetch(SUPABASE_URL + "/rest/v1/ad_impressions", {
-          method: "POST",
-          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            brand: ad.brand,
-            expression_type: "device_miner_ping",
-            device_info: handle + " (" + deviceId + ")",
-            page_source: "node_html",
-            token_reward: reward,
-            mint_batch_status: "pending"
-          })
-        }).catch(function () {});
-
-        fetch(SUPABASE_URL + "/rest/v1/miner_sessions", {
-          method: "POST",
-          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-          body: JSON.stringify({
-            user_handle: handle,
-            wallet_address: wallet,
-            device_id: deviceId,
-            daily_agrnd_earned: earnedToday,
-            total_agrnd_earned: earnedToday,
-            ads_shared: adsShared,
-            last_active_date: dayKey
-          })
-        }).catch(function () {});
-
-        setStatus("+0.5 AGRND credit logged & ad expression shared!");
+      function loadForum() {
+        sb.from("agrnd_forum_posts").select("*").order("created_at", { ascending: false }).limit(20).then(function (res) {
+          var feed = document.getElementById("forumFeed");
+          if (!res.data || !res.data.length) { feed.innerHTML = '<span class="muted">No posts yet. Be the first pioneer to post!</span>'; return; }
+          feed.innerHTML = res.data.map(function (p) {
+            return '<div class="post"><div class="row" style="justify-content:space-between;"><strong>' + esc(p.author_name) + '</strong><span class="muted">' + esc(p.category) + '</span></div>' +
+              '<p style="font-size:13px;">' + esc(p.content) + '</p>' +
+              '<div class="row"><button type="button" class="btn btn-dark like-btn" data-id="' + p.id + '" data-likes="' + (p.likes_count || 0) + '">👍 Like (' + (p.likes_count || 0) + ')</button></div></div>';
+          }).join("");
+        });
       }
 
-      function startMining() {
-        if (miningTimer) return;
-        document.getElementById("nodeState").textContent = "Mining...";
-        var btn = document.getElementById("toggleMineBtn");
-        btn.textContent = "Pause Mining Session";
-        btn.classList.add("active");
-        sendPing();
-        miningTimer = setInterval(sendPing, 30000);
+      function showApp(user) {
+        currentUser = user;
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("appSection").classList.remove("hidden");
+        document.getElementById("userBadge").textContent = "Verified Pioneer: " + user.email;
+        document.getElementById("walletInput").value = localStorage.getItem("agrnd_wallet_" + user.email) || "";
+        loadAds();
+        loadForum();
+        updateStatsUI();
       }
 
-      function stopMining() {
-        if (miningTimer) { clearInterval(miningTimer); miningTimer = null; }
-        document.getElementById("nodeState").textContent = "Paused";
-        var btn = document.getElementById("toggleMineBtn");
-        btn.textContent = "Start Daily Mining & Ad Pings";
-        btn.classList.remove("active");
-      }
-
-      document.getElementById("loginBtn").addEventListener("click", function () {
-        var h = document.getElementById("userHandle").value.trim();
-        if (!h) { alert("Please enter your name, @handle, or email."); return; }
-        localStorage.setItem("agrnd_user_handle", h);
-        localStorage.setItem("agrnd_user_wallet", document.getElementById("userWallet").value.trim());
-        showLoggedIn();
-        startMining();
+      sb.auth.getSession().then(function (res) {
+        if (res.data && res.data.session && res.data.session.user) showApp(res.data.session.user);
       });
 
-      document.getElementById("toggleMineBtn").addEventListener("click", function () {
-        if (miningTimer) stopMining(); else startMining();
+      document.getElementById("signupBtn").addEventListener("click", function () {
+        var email = document.getElementById("signupEmail").value.trim();
+        var password = document.getElementById("signupPass").value;
+        if (!email || password.length < 6) { setAuthStatus("Enter a valid email and 6+ character password."); return; }
+        setAuthStatus("Creating account...");
+        sb.auth.signUp({ email: email, password: password }).then(function (res) {
+          if (res.error) setAuthStatus(res.error.message);
+          else setAuthStatus("Verification email sent! Please check your inbox and verify, then login.");
+        });
+      });
+
+      document.getElementById("loginBtn").addEventListener("click", function () {
+        var email = document.getElementById("loginEmail").value.trim();
+        var password = document.getElementById("loginPass").value;
+        setAuthStatus("Signing in...");
+        sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+          if (res.error) setAuthStatus(res.error.message);
+          else if (res.data && res.data.user) showApp(res.data.user);
+        });
       });
 
       document.getElementById("logoutBtn").addEventListener("click", function () {
-        stopMining();
-        localStorage.removeItem("agrnd_user_handle");
-        document.getElementById("miningCard").style.display = "none";
-        document.getElementById("loginCard").style.display = "flex";
+        if (mineTimer) { clearInterval(mineTimer); mineTimer = null; }
+        sb.auth.signOut().then(function () { location.reload(); });
       });
 
-      loadSettings();
-      if (localStorage.getItem("agrnd_user_handle")) {
-        showLoggedIn();
-      }
+      document.addEventListener("click", function (e) {
+        var tb = e.target.closest ? e.target.closest(".tab-btn") : null;
+        if (tb) {
+          var target = tb.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b === tb); });
+          ["mine","forum","arcade","wallet"].forEach(function (id) {
+            document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+          });
+          return;
+        }
+        var lb = e.target.closest ? e.target.closest(".like-btn") : null;
+        if (lb) {
+          var id = lb.getAttribute("data-id");
+          var likes = Number(lb.getAttribute("data-likes") || "0") + 1;
+          sb.from("agrnd_forum_posts").update({ likes_count: likes }).eq("id", id).then(function () {
+            rewardUser(0.2, "forum_like");
+            setAppStatus("+0.2 AGRND for supporting a community post!");
+            loadForum();
+          });
+        }
+      });
+
+      document.getElementById("toggleMineBtn").addEventListener("click", function () {
+        var btn = document.getElementById("toggleMineBtn");
+        if (mineTimer) {
+          clearInterval(mineTimer); mineTimer = null;
+          document.getElementById("nodeStatus").textContent = "Paused";
+          btn.textContent = "Activate Device AdBot & Start Mining";
+          return;
+        }
+        function tick() {
+          var ad = adsList[adIdx % adsList.length]; adIdx++;
+          document.getElementById("adSlot").innerHTML = '<strong>' + esc(ad.brand) + '</strong><p style="margin:6px 0;font-size:13px;">' + esc(ad.title) + '</p>' +
+            (ad.target_link ? '<a class="btn btn-gold" href="' + esc(ad.target_link) + '" target="_blank" rel="noopener">Open Campaign</a>' : '');
+          adsShared++;
+          rewardUser(0.5, "adbot_device_ping");
+          setAppStatus("Ad expression distributed (+0.5 AGRND pending proof).");
+        }
+        document.getElementById("nodeStatus").textContent = "Active";
+        btn.textContent = "Pause Device AdBot Node";
+        tick();
+        mineTimer = setInterval(tick, 30000);
+      });
+
+      document.getElementById("submitPostBtn").addEventListener("click", function () {
+        var content = document.getElementById("postContent").value.trim();
+        if (!content || !currentUser) { setAppStatus("Write a message first."); return; }
+        sb.from("agrnd_forum_posts").insert([{
+          author_email: currentUser.email,
+          author_name: currentUser.email.split("@")[0],
+          content: content,
+          category: document.getElementById("postCat").value
+        }]).then(function () {
+          document.getElementById("postContent").value = "";
+          rewardUser(1.0, "forum_post");
+          setAppStatus("Post published! +1.0 AGRND reward logged.");
+          loadForum();
+        });
+      });
+
+      document.getElementById("playTapBtn").addEventListener("click", function () {
+        tapScore++;
+        if (tapScore >= 10) {
+          tapScore = 0;
+          rewardUser(1.0, "arcade_game");
+          setAppStatus("Harvest round complete! +1.0 AGRND arcade reward logged.");
+        }
+        document.getElementById("tapScore").textContent = String(tapScore);
+      });
+
+      document.getElementById("saveWalletBtn").addEventListener("click", function () {
+        var w = document.getElementById("walletInput").value.trim();
+        if (!w || !currentUser) { setAppStatus("Enter a valid Polygon wallet address."); return; }
+        localStorage.setItem("agrnd_wallet_" + currentUser.email, w);
+        setAppStatus("Polygon wallet saved for future VestaScan claims.");
+      });
     })();
   </script>
 </body>
-</html>
+</html></html>
