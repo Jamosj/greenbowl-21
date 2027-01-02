@@ -178,7 +178,7 @@
     <section id="publicLanding">
       <div class="hero">
         <div class="row" style="justify-content:flex-end;margin-bottom:8px;">
-          <button type="button" class="btn btn-gold" data-action="open-admin">Open Admin Portal</button>
+          <button type="button" class="btn btn-gold" data-action="open-admin" onclick="window.adbotUI && window.adbotUI.openAdmin()">Open Admin Portal</button>
         </div>
         <span class="badge">Phase 1 &bull; 5,000,000 AGRND Early Supply</span>
         <h1>The World's First Agro-Revenue Node (AGRND)</h1>
@@ -193,7 +193,7 @@
           <h3>Create Account (Email Verification)</h3>
           <input id="signupEmail" type="email" placeholder="Your Email Address" autocomplete="email" />
           <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" autocomplete="new-password" />
-          <button type="button" class="btn btn-gold btn-block" data-action="signup">Sign Up &amp; Verify Email</button>
+          <button type="button" class="btn btn-gold btn-block" data-action="signup" onclick="window.adbotUI && window.adbotUI.signup()">Sign Up &amp; Verify Email</button>
           <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
           <div class="status" id="signupStatus"></div>
         </div>
@@ -202,7 +202,7 @@
           <h3>Pioneer Login</h3>
           <input id="loginEmail" type="email" placeholder="Verified Email Address" autocomplete="username" />
           <input id="loginPass" type="password" placeholder="Your Password" autocomplete="current-password" />
-          <button type="button" class="btn btn-green btn-block" data-action="user-login">Login to My AGRND Node</button>
+          <button type="button" class="btn btn-green btn-block" data-action="user-login" onclick="window.adbotUI && window.adbotUI.userLogin()">Login to My AGRND Node</button>
           <div class="status" id="authStatus"></div>
         </div>
       </div>
@@ -210,11 +210,10 @@
       <div class="card">
         <h3>Join Today's Mining Session</h3>
         <input id="quickHandle" type="text" placeholder="Your Name, @handle or Email" />
-        <input id="quickWallet" type="text" placeholder="Polygon Wallet Address (optional for future claim)" />
-        <button type="button" class="btn btn-purple btn-block" data-action="quick-join">Activate My Device Node</button>
+        <button type="button" class="btn btn-purple btn-block" data-action="quick-join" onclick="window.adbotUI && window.adbotUI.quickJoin()">Activate My Device Node</button>
         <div class="row" style="justify-content:space-between;margin-top:6px;">
-          <span class="muted" id="diagLine">Ready — Build v20</span>
-          <button type="button" class="btn btn-dark" data-action="ping-auth">Test Auth Connection</button>
+          <span class="muted" id="diagLine">Build v21 — Loading JS...</span>
+          <button type="button" class="btn btn-dark" data-action="ping-auth" onclick="window.adbotUI && window.adbotUI.pingAuth()">Test Auth Connection</button>
         </div>
       </div>
     </section>
@@ -225,8 +224,8 @@
       <p class="muted" style="margin-bottom:10px;">Authorized Mesxent Global Ventures administrators only.</p>
       <input id="gateEmail" type="email" placeholder="Admin email" autocomplete="username" />
       <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" />
-      <button type="button" class="btn btn-green btn-block" data-action="admin-login">Sign In to Command Center</button>
-      <button type="button" class="btn btn-dark btn-block" data-action="back-public">&larr; Back to Pioneer Page</button>
+      <button type="button" class="btn btn-green btn-block" data-action="admin-login" onclick="window.adbotUI && window.adbotUI.adminLogin()">Sign In to Command Center</button>
+      <button type="button" class="btn btn-dark btn-block" data-action="back-public" onclick="window.adbotUI && window.adbotUI.setView('publicLanding')">&larr; Back to Pioneer Page</button>
       <div class="status" id="gateStatus"></div>
     </section>
 
@@ -238,9 +237,9 @@
           <small id="userBadge">Verified Pioneer</small>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-gold" data-action="open-admin">Admin Portal</button>
+          <button type="button" class="btn btn-gold" data-action="open-admin" onclick="window.adbotUI && window.adbotUI.openAdmin()">Admin Portal</button>
           <a class="btn btn-dark" href="index.html">GreenBowl Storefront</a>
-          <button type="button" class="btn btn-dark" data-action="logout">Logout</button>
+          <button type="button" class="btn btn-dark" data-action="logout" onclick="window.adbotUI && window.adbotUI.logout()">Logout</button>
         </div>
       </div>
 
@@ -259,7 +258,7 @@
           <div class="stat"><small>Ads Distributed</small><strong id="adsShared">0</strong></div>
           <div class="stat"><small>Node Status</small><strong id="nodeStatus" style="color:#4ade80;">Ready</strong></div>
         </div>
-        <button type="button" class="btn btn-purple btn-block" id="toggleMineBtn" data-action="toggle-mine">Activate Device AdBot &amp; Start Mining</button>
+        <button type="button" class="btn btn-purple btn-block" id="toggleMineBtn" data-action="toggle-mine" onclick="window.adbotUI && window.adbotUI.toggleMine()">Activate Device AdBot &amp; Start Mining</button>
         <div class="ad-box" id="adSlot">
           <strong>GreenBowl 21</strong>
           <p style="margin:6px 0;font-size:13px;">Fresh Healthy Bowls &amp; Campus Drinks — Order Now</p>
@@ -276,7 +275,7 @@
           <option value="Web3 & AGRND">Web3, Pi &amp; AGRND Network</option>
         </select>
         <textarea id="postContent" placeholder="Write something valuable for the community..."></textarea>
-        <button type="button" class="btn btn-gold btn-block" data-action="submit-post">Publish Post (+1.0 AGRND)</button>
+        <button type="button" class="btn btn-gold btn-block" data-action="submit-post" onclick="window.adbotUI && window.adbotUI.submitPost()">Publish Post (+1.0 AGRND)</button>
         <div id="forumFeed"></div>
       </div>
 
@@ -285,14 +284,14 @@
         <div class="subcard">
           <strong>Agro Harvest Clicker (Quick Session)</strong>
           <p class="muted" style="margin:4px 0 8px;">Tap to harvest crops and log a verified proof-of-play session (+1.0 AGRND).</p>
-          <button type="button" class="btn btn-green" data-action="play-tap">Tap Harvest (<span id="tapScore">0</span>/10)</button>
+          <button type="button" class="btn btn-green" data-action="play-tap" onclick="window.adbotUI && window.adbotUI.playTap()">Tap Harvest (<span id="tapScore">0</span>/10)</button>
         </div>
       </div>
 
       <div id="utab-wallet" class="card utab-panel view-hidden">
         <h3>Bind Polygon Wallet &amp; Community Channels</h3>
         <input id="walletInput" type="text" placeholder="Your Polygon Wallet Address (0x...)" />
-        <button type="button" class="btn btn-green btn-block" data-action="save-wallet">Save Wallet Address</button>
+        <button type="button" class="btn btn-green btn-block" data-action="save-wallet" onclick="window.adbotUI && window.adbotUI.saveWallet()">Save Wallet Address</button>
         <div class="row">
           <a class="btn btn-gold" href="https://polygonscan.com/address/0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77" target="_blank" rel="noopener">View AGRND Contract</a>
           <a class="btn btn-dark" href="https://www.mesxentventureglobal.com.ng" target="_blank" rel="noopener">Mesxent Official Site</a>
@@ -310,4 +309,75 @@
         <div class="row">
           <span class="badge" style="background:var(--purple);color:#fff;margin:0;">Radar Ready</span>
           <a class="btn btn-dark" href="index.html">Storefront</a>
-          <button type="button" class="btn btn-gold" data-action="open-user
+          <button type="button" class="btn btn-gold" data-action="open-user" onclick="window.adbotUI && window.adbotUI.setView('userApp')">Admin / User View</button>
+          <button type="button" class="btn btn-dark" data-action="logout" onclick="window.adbotUI && window.adbotUI.logout()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn admin-tab active" data-tab-group="admin" data-tab="atab-radar">1. Global Niche Radar</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-ebook">2. eBook Builder</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-campaigns">3. Affiliate &amp; AdBot</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-vestascan">4. VestaScan Ledger</button>
+      </div>
+      <div class="status" id="adminStatus"></div>
+
+      <div id="atab-radar" class="panel atab-panel">
+        <h2>High-Demand Global Niches (65% Job Earners &amp; Everyday Buyers)</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-gold" data-action="load-admin" onclick="window.adbotUI && window.adbotUI.loadAdmin()">Scan &amp; Refresh Niches</button>
+          <select id="nicheFilter" style="max-width:240px;margin-bottom:0;">
+            <option value="All">All Categories</option>
+            <option value="Job Earners & Career">Job Earners &amp; Career</option>
+            <option value="Personal Finance">Personal Finance</option>
+            <option value="Health & Food">Health &amp; Food</option>
+            <option value="AI & Productivity">AI &amp; Productivity</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+          </select>
+        </div>
+        <div id="nicheGrid"></div>
+        <h2 style="margin-top:14px;">Add Custom Niche to Supabase</h2>
+        <input id="newNicheTitle" type="text" placeholder="Niche title (e.g. Shift-Worker Meal Prep Guide)" />
+        <select id="newNicheCat">
+          <option value="Job Earners & Career">Job Earners &amp; Career</option>
+          <option value="Personal Finance">Personal Finance</option>
+          <option value="Health & Food">Health &amp; Food</option>
+          <option value="AI & Productivity">AI &amp; Productivity</option>
+          <option value="Business & Startup">Business &amp; Startup</option>
+        </select>
+        <input id="newNicheAudience" type="text" placeholder="Who buys? (e.g. 9-to-5 staff, nurses)" />
+        <input id="newNichePrice" type="text" placeholder="Price point (e.g. ₦3,500 – ₦10,000)" />
+        <button type="button" class="btn btn-green" data-action="save-niche" onclick="window.adbotUI && window.adbotUI.saveNiche()">Save Niche to Supabase</button>
+      </div>
+
+      <div id="atab-ebook" class="panel atab-panel view-hidden">
+        <h2>eBook &amp; Digital Product Blueprint Generator</h2>
+        <input id="ebookTopic" type="text" placeholder="Topic" />
+        <input id="ebookAudience" type="text" placeholder="Target buyer" />
+        <input id="ebookPrice" type="text" placeholder="Target price" />
+        <div class="row">
+          <button type="button" class="btn btn-gold" data-action="gen-outline" onclick="window.adbotUI && window.adbotUI.genOutline()">Generate Blueprint</button>
+          <button type="button" class="btn btn-blue" data-action="copy-outline" onclick="window.adbotUI && window.adbotUI.copyOutline()">Copy Blueprint</button>
+        </div>
+        <div class="outline-box" id="outlineOutput">Click "Generate Blueprint" to create a 20-page outline.</div>
+      </div>
+
+      <div id="atab-campaigns" class="panel atab-panel view-hidden">
+        <h2>Publish Campaigns Live to All User Devices</h2>
+        <select id="campBrand">
+          <option value="GreenBowl 21">GreenBowl 21</option>
+          <option value="Mesxent Global Ventures">Mesxent Global Ventures</option>
+          <option value="Selar Affiliate / eBooks">Selar Affiliate / eBooks</option>
+        </select>
+        <input id="campTitle" type="text" placeholder="Campaign headline" />
+        <input id="campNiche" type="text" placeholder="Niche" />
+        <input id="campLink" type="text" placeholder="Target URL" />
+        <textarea id="campCopy" placeholder="Ad copy..."></textarea>
+        <button type="button" class="btn btn-green btn-block" data-action="save-campaign" onclick="window.adbotUI && window.adbotUI.saveCampaign()">Publish Live to User Nodes</button>
+        <div id="campaignGrid"></div>
+      </div>
+
+      <div id="atab-vestascan" class="panel atab-panel view-hidden">
+        <h2>VestaScan Proof-of-Expression &amp; Mint Batch Ledger</h2>
+        <div class="stats">
+          <div class="stat"><small>Hard
