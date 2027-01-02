@@ -67,6 +67,9 @@
     var pings = [];
 
     function byId(id) { return document.getElementById(id); }
+    function setText(id, val) { var el = byId(id); if (el) el.textContent = String(val); }
+    function setVal(id, val) { var el = byId(id); if (el) el.value = String(val); }
+    function getVal(id) { var el = byId(id); return el ? el.value : ""; }
     function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
     function sbHeaders() {
       return {
@@ -95,16 +98,14 @@
     }
 
     function pingSupabase() {
-      var el = byId("diagLine");
-      el.textContent = "Checking Supabase Auth...";
+      setText("diagLine", "Checking Supabase Auth...");
       fetch(SB_URL + "/auth/v1/settings", { headers: { "apikey": SB_KEY } })
-        .then(function (r) { el.textContent = "Auth reachable (HTTP " + r.status + ")"; })
-        .catch(function (e) { el.textContent = "Fetch failed: " + e.message; });
+        .then(function (r) { setText("diagLine", "Auth reachable (HTTP " + r.status + ")"); })
+        .catch(function (e) { setText("diagLine", "Fetch failed: " + e.message); });
     }
 
     function sbAuth(path, body, statusId, onOk) {
-      var st = byId(statusId);
-      st.textContent = "Connecting to Supabase...";
+      setText(statusId, "Connecting to Supabase...");
       fetch(SB_URL + path, {
         method: "POST",
         headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
@@ -117,40 +118,40 @@
         });
       }).then(function (r) {
         if (!r.ok) {
-          st.textContent = "Error (" + r.status + "): " + (r.data.error_description || r.data.msg || r.data.message || "Authentication failed.");
+          setText(statusId, "Error (" + r.status + "): " + (r.data.error_description || r.data.msg || r.data.message || "Authentication failed."));
           return;
         }
-        st.textContent = "";
+        setText(statusId, "");
         onOk(r.data);
       }).catch(function (err) {
-        st.textContent = "Network error: " + err.message;
+        setText(statusId, "Network error: " + err.message);
       });
     }
 
     function doSignup() {
-      var email = byId("signupEmail").value.trim();
-      var pass = byId("signupPass").value;
+      var email = getVal("signupEmail").trim();
+      var pass = getVal("signupPass");
       if (!email || pass.length < 6) {
-        byId("signupStatus").textContent = "Enter a valid email and password (min 6 chars).";
+        setText("signupStatus", "Enter a valid email and password (min 6 chars).");
         return;
       }
       sbAuth("/auth/v1/signup", { email: email, password: pass }, "signupStatus", function () {
-        byId("signupStatus").textContent = "Signup succeeded! Check your email to verify, then login.";
+        setText("signupStatus", "Signup succeeded! Check your email to verify, then login.");
       });
     }
 
     function doUserLogin() {
-      var email = byId("loginEmail").value.trim();
-      var pass = byId("loginPass").value;
+      var email = getVal("loginEmail").trim();
+      var pass = getVal("loginPass");
       if (!email || !pass) {
-        byId("authStatus").textContent = "Enter your email and password.";
+        setText("authStatus", "Enter your email and password.");
         return;
       }
       sbAuth("/auth/v1/token?grant_type=password", { email: email, password: pass }, "authStatus", function (d) {
         accessToken = d.access_token || "";
         currentUser = d.user || { email: email };
-        byId("userBadge").textContent = "Verified Pioneer: " + currentUser.email;
-        byId("walletInput").value = localStorage.getItem("agrnd_wallet_" + currentUser.email) || "";
+        setText("userBadge", "Verified Pioneer: " + currentUser.email);
+        setVal("walletInput", localStorage.getItem("agrnd_wallet_" + currentUser.email) || "");
         loadAds();
         loadForum();
         showSection("userApp");
@@ -158,16 +159,16 @@
     }
 
     function doAdminLogin() {
-      var email = byId("gateEmail").value.trim();
-      var pass = byId("gatePass").value;
+      var email = getVal("gateEmail").trim();
+      var pass = getVal("gatePass");
       if (!email || !pass) {
-        byId("gateStatus").textContent = "Enter admin email and password.";
+        setText("gateStatus", "Enter admin email and password.");
         return;
       }
       sbAuth("/auth/v1/token?grant_type=password", { email: email, password: pass }, "gateStatus", function (d) {
         accessToken = d.access_token || "";
         currentUser = d.user || { email: email };
-        byId("adminEmailLabel").textContent = "Admin: " + currentUser.email;
+        setText("adminEmailLabel", "Admin: " + currentUser.email);
         renderAdminData();
         loadAdminData();
         showSection("adminApp");
@@ -200,6 +201,7 @@
     function loadForum() {
       sbGet("agrnd_forum_posts", "?select=*&order=created_at.desc&limit=20", function (d) {
         var feed = byId("forumFeed");
+        if (!feed) return;
         if (!d.length) { feed.innerHTML = '<span class="muted">No posts yet. Be the first!</span>'; return; }
         feed.innerHTML = d.map(function (p) {
           return '<div class="subcard"><div class="row" style="justify-content:space-between;"><strong>' + esc(p.author_name) + '</strong><span class="muted">' + esc(p.category) + '</span></div><p style="font-size:13px;">' + esc(p.content) + '</p></div>';
@@ -210,8 +212,8 @@
     function rewardUser(amt, type) {
       if (!currentUser || earnedToday >= dailyCap) return;
       earnedToday = Math.min(dailyCap, earnedToday + amt);
-      byId("todayEarned").textContent = earnedToday.toFixed(2);
-      byId("adsShared").textContent = String(adsShared);
+      setText("todayEarned", earnedToday.toFixed(2));
+      setText("adsShared", String(adsShared));
       sbPost("agrnd_rewards_log", { user_email:currentUser.email, action_type:type, agrnd_amount:amt });
       sbPost("ad_impressions", { brand:"AGRND Network", expression_type:type, device_info:currentUser.email, page_source:"adbot_superapp", token_reward:amt, mint_batch_status:"pending" });
     }
@@ -221,30 +223,31 @@
       if (mineTimer) {
         clearInterval(mineTimer);
         mineTimer = null;
-        byId("nodeStatus").textContent = "Paused";
-        btn.textContent = "Activate Device AdBot & Start Mining";
+        setText("nodeStatus", "Paused");
+        if (btn) btn.textContent = "Activate Device AdBot & Start Mining";
         return;
       }
       function tick() {
         var ad = adsList[adIdx % adsList.length];
         adIdx++;
-        byId("adSlot").innerHTML = '<strong>' + esc(ad.brand) + '</strong><p style="margin:6px 0;font-size:13px;">' + esc(ad.title) + '</p>' + (ad.target_link ? '<a class="btn btn-gold" href="' + esc(ad.target_link) + '" target="_blank" rel="noopener">Open Campaign</a>' : '');
+        var slot = byId("adSlot");
+        if (slot) slot.innerHTML = '<strong>' + esc(ad.brand) + '</strong><p style="margin:6px 0;font-size:13px;">' + esc(ad.title) + '</p>' + (ad.target_link ? '<a class="btn btn-gold" href="' + esc(ad.target_link) + '" target="_blank" rel="noopener">Open Campaign</a>' : '');
         adsShared++;
         rewardUser(0.5, "adbot_device_ping");
-        byId("userStatus").textContent = "Ad expression distributed (+0.5 AGRND pending proof).";
+        setText("userStatus", "Ad expression distributed (+0.5 AGRND pending proof).");
       }
-      byId("nodeStatus").textContent = "Active";
-      btn.textContent = "Pause Device AdBot Node";
+      setText("nodeStatus", "Active");
+      if (btn) btn.textContent = "Pause Device AdBot Node";
       tick();
       mineTimer = setInterval(tick, 30000);
     }
 
     function submitPost() {
       if (!currentUser) return;
-      var txt = byId("postContent").value.trim();
+      var txt = getVal("postContent").trim();
       if (!txt) return;
-      sbPost("agrnd_forum_posts", { author_email:currentUser.email, author_name:currentUser.email.split("@")[0], content:txt, category:byId("postCat").value }, function () {
-        byId("postContent").value = "";
+      sbPost("agrnd_forum_posts", { author_email:currentUser.email, author_name:currentUser.email.split("@")[0], content:txt, category:getVal("postCat") }, function () {
+        setVal("postContent", "");
         rewardUser(1.0, "forum_post");
         loadForum();
       });
@@ -255,23 +258,25 @@
       if (tapScore >= 10) {
         tapScore = 0;
         rewardUser(1.0, "arcade_game");
-        byId("userStatus").textContent = "+1.0 AGRND arcade reward!";
+        setText("userStatus", "+1.0 AGRND arcade reward!");
       }
-      byId("tapScore").textContent = String(tapScore);
+      setText("tapScore", String(tapScore));
     }
 
     function saveWallet() {
       if (!currentUser) return;
-      localStorage.setItem("agrnd_wallet_" + currentUser.email, byId("walletInput").value.trim());
-      byId("userStatus").textContent = "Polygon wallet saved.";
+      localStorage.setItem("agrnd_wallet_" + currentUser.email, getVal("walletInput").trim());
+      setText("userStatus", "Polygon wallet saved.");
     }
 
     function renderAdminData() {
-      var f = byId("nicheFilter").value;
-      byId("nicheGrid").innerHTML = niches.filter(function (n) { return f === "All" || n.category === f; }).map(function (n) {
+      var f = getVal("nicheFilter") || "All";
+      var ng = byId("nicheGrid");
+      if (ng) ng.innerHTML = niches.filter(function (n) { return f === "All" || n.category === f; }).map(function (n) {
         return '<div class="subcard"><div class="card-head"><strong>' + esc(n.title) + '</strong><span class="score">' + (n.demand_score || 88) + '/100</span></div><span class="muted">' + esc(n.category) + ' &bull; ' + esc(n.avg_price) + '</span></div>';
       }).join("");
-      byId("campaignGrid").innerHTML = campaigns.map(function (c) {
+      var cg = byId("campaignGrid");
+      if (cg) cg.innerHTML = campaigns.map(function (c) {
         return '<div class="subcard"><strong>' + esc(c.title) + '</strong><span class="muted">' + esc(c.brand) + '</span></div>';
       }).join("");
       var pend = 0, mint = 0;
@@ -280,9 +285,10 @@
         if (i >= 9) return "";
         return '<div class="subcard"><div class="card-head"><strong>' + esc(p.brand) + '</strong><span class="score ' + (p.mint_batch_status === "minted_on_vestascan" ? "" : "score-purple") + '">' + esc(p.mint_batch_status) + '</span></div></div>';
       }).join("");
-      byId("pendingPings").textContent = String(pend);
-      byId("mintedPings").textContent = String(mint);
-      byId("pingGrid").innerHTML = pHtml || '<span class="muted">No pings yet.</span>';
+      setText("pendingPings", String(pend));
+      setText("mintedPings", String(mint));
+      var pg = byId("pingGrid");
+      if (pg) pg.innerHTML = pHtml || '<span class="muted">No pings yet.</span>';
     }
 
     function loadAdminData() {
@@ -292,27 +298,28 @@
     }
 
     function saveNiche() {
-      var o = { title:byId("newNicheTitle").value.trim(), category:byId("newNicheCat").value, audience:byId("newNicheAudience").value.trim(), avg_price:byId("newNichePrice").value.trim(), demand_score:88 };
+      var o = { title:getVal("newNicheTitle").trim(), category:getVal("newNicheCat"), audience:getVal("newNicheAudience").trim(), avg_price:getVal("newNichePrice").trim(), demand_score:88 };
       if (!o.title) return;
       sbPost("niche_opportunities", o, function () { niches.unshift(o); renderAdminData(); });
     }
 
     function genOutline() {
-      byId("outlineOutput").textContent = "TITLE: " + (byId("ebookTopic").value || "Quick Guide") + "\n1. Problem & Hook\n2. Framework\n3. Templates\n4. 7-Day Plan";
+      setText("outlineOutput", "TITLE: " + (getVal("ebookTopic") || "Quick Guide") + "\n1. Problem & Hook\n2. Framework\n3. Templates\n4. 7-Day Plan");
     }
 
     function copyOutline() {
-      if (navigator.clipboard) navigator.clipboard.writeText(byId("outlineOutput").textContent);
+      var out = byId("outlineOutput");
+      if (out && navigator.clipboard) navigator.clipboard.writeText(out.textContent);
     }
 
     function saveCampaign() {
-      var o = { brand:byId("campBrand").value, title:byId("campTitle").value.trim(), niche:byId("campNiche").value.trim(), target_link:byId("campLink").value.trim(), copy_text:byId("campCopy").value.trim(), status:"active" };
+      var o = { brand:getVal("campBrand"), title:getVal("campTitle").trim(), niche:getVal("campNiche").trim(), target_link:getVal("campLink").trim(), copy_text:getVal("campCopy").trim(), status:"active" };
       if (!o.title) return;
-      sbPost("adbot_campaigns", o, function () { campaigns.unshift(o); renderAdminData(); byId("adminStatus").textContent = "Campaign published live!"; });
+      sbPost("adbot_campaigns", o, function () { campaigns.unshift(o); renderAdminData(); setText("adminStatus", "Campaign published live!"); });
     }
 
     function confirmBatch() {
-      var tx = byId("txUrlInput").value.trim();
+      var tx = getVal("txUrlInput").trim();
       if (!tx) return;
       fetch(SB_URL + "/rest/v1/ad_impressions?mint_batch_status=eq.pending", {
         method: "PATCH",
@@ -359,7 +366,7 @@
 
       <div class="card">
         <div class="row" style="justify-content:space-between;">
-          <span class="muted" id="diagLine">Ready — direct inline auth build</span>
+          <span class="muted" id="diagLine">Ready — null-safe auth build</span>
           <button type="button" class="btn btn-dark" onclick="pingSupabase()">Test Auth Connection</button>
         </div>
       </div>
@@ -371,5 +378,4 @@
       <p class="muted">Authorized Mesxent Global Ventures administrators only.</p>
       <input id="gateEmail" type="email" placeholder="Admin email" autocomplete="username" />
       <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" />
-      <button type="button" class="btn btn-green" onclick="doAdminLogin()">Sign In to Command Center</button>
-      <button type="button" class="btn btn-dark" onclick
+      <button type="button" class="btn bt
