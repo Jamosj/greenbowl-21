@@ -47,12 +47,11 @@
     .outline-box { background:#0b120e; border:1px dashed var(--border); border-radius:10px; padding:12px; font-size:13px; white-space:pre-line; min-height:100px; }
     .muted { color:var(--muted); font-size:12px; }
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .status { font-size:12px; color:#7dd3fc; min-height:18px; }
+    .status { font-size:13px; color:#7dd3fc; min-height:20px; font-weight:600; word-break:break-word; }
     .hidden { display:none !important; }
     .login-box { max-width:420px; margin:20px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:12px; }
   </style>
   <script>
-    /* Screen & tab switching — zero external dependencies, always works */
     function showSection(id) {
       var secs = ["publicLanding", "adminGate", "userApp", "adminApp"];
       for (var i = 0; i < secs.length; i++) {
@@ -65,9 +64,7 @@
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
       if (btn) btn.classList.add("active");
       var panels = document.querySelectorAll("." + prefix + "-panel");
-      for (var j = 0; j < panels.length; j++) {
-        panels[j].classList.toggle("hidden", panels[j].id !== activeId);
-      }
+      for (var j = 0; j < panels.length; j++) panels[j].classList.toggle("hidden", panels[j].id !== activeId);
     }
   </script>
 </head>
@@ -90,18 +87,26 @@
       <div class="grid" style="margin-top:12px;">
         <div class="card">
           <h3>Create Account (Email Verification)</h3>
-          <input id="signupEmail" type="email" placeholder="Your Email Address" />
-          <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" />
-          <button type="button" class="btn btn-gold" onclick="doSignup()">Sign Up &amp; Verify Email</button>
+          <input id="signupEmail" type="email" placeholder="Your Email Address" autocomplete="email" />
+          <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" autocomplete="new-password" />
+          <button type="button" class="btn btn-gold" id="signupBtn" onclick="doSignup()">Sign Up &amp; Verify Email</button>
           <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
+          <div class="status" id="signupStatus"></div>
         </div>
 
         <div class="card">
           <h3>Pioneer Login</h3>
-          <input id="loginEmail" type="email" placeholder="Verified Email Address" />
-          <input id="loginPass" type="password" placeholder="Your Password" />
-          <button type="button" class="btn btn-green" onclick="doUserLogin()">Login to My AGRND Node</button>
+          <input id="loginEmail" type="email" placeholder="Verified Email Address" autocomplete="username" />
+          <input id="loginPass" type="password" placeholder="Your Password" autocomplete="current-password" />
+          <button type="button" class="btn btn-green" id="loginBtn" onclick="doUserLogin()">Login to My AGRND Node</button>
           <div class="status" id="authStatus"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="muted" id="diagLine">Ready — zero-CDN REST Auth v3</span>
+          <button type="button" class="btn btn-dark" onclick="pingSupabase()">Test Auth Connection</button>
         </div>
       </div>
     </div>
@@ -110,9 +115,9 @@
     <div id="adminGate" class="login-box hidden">
       <h2>Admin Sign In — AdBot &amp; AGRND Factory</h2>
       <p class="muted">Authorized Mesxent Global Ventures administrators only.</p>
-      <input id="gateEmail" type="email" placeholder="Admin email" />
-      <input id="gatePass" type="password" placeholder="Password" />
-      <button type="button" class="btn btn-green" onclick="doAdminLogin()">Sign In to Command Center</button>
+      <input id="gateEmail" type="email" placeholder="Admin email" autocomplete="username" />
+      <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" />
+      <button type="button" class="btn btn-green" id="gateLoginBtn" onclick="doAdminLogin()">Sign In to Command Center</button>
       <button type="button" class="btn btn-dark" onclick="showSection('publicLanding')">&larr; Back to Pioneer Page</button>
       <div class="status" id="gateStatus"></div>
     </div>
@@ -283,12 +288,10 @@
     </div>
   </div>
 
-  <!-- Supabase CDN loaded last so UI buttons ALWAYS work even if CDN is slow -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    var SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    var SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    var sb = null;
+    var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
+    var SB_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    var accessToken = "";
     var currentUser = null;
     var adsList = [{ brand:"GreenBowl 21", title:"Fresh Healthy Bowls & Drinks", target_link:"index.html" }];
     var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
@@ -298,27 +301,21 @@
     ], campaigns = [], pings = [];
 
     function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-    function getSb(statusId) {
-      if (!sb) {
-        try {
-          if (window.supabase && window.supabase.createClient) {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-          }
-        } catch (e) {}
-      }
-      if (!sb && statusId) document.getElementById(statusId).textContent = "Supabase library is still loading—check your internet and try again.";
-      return sb;
+    function sbHeaders() {
+      var h = { "apikey": SB_KEY, "Content-Type": "application/json" };
+      h["Authorization"] = "Bearer " + (accessToken || SB_KEY);
+      return h;
     }
 
-    function doSignup() {
-      var c = getSb("authStatus"); if (!c) return;
-      var e = document.getElementById("signupEmail").value.trim(), p = document.getElementById("signupPass").value;
-      document.getElementById("authStatus").textContent = "Creating account...";
-      c.auth.signUp({ email:e, password:p }).then(function (r) {
-        document.getElementById("authStatus").textContent = r.error ? r.error.message : "Verification email sent! Check your inbox then login.";
-      });
+    function pingSupabase() {
+      var el = document.getElementById("diagLine");
+      el.textContent = "Checking Supabase Auth endpoint...";
+      fetch(SB_URL + "/auth/v1/settings", { headers: { "apikey": SB_KEY } })
+        .then(function (r) { el.textContent = "Auth reachable (HTTP " + r.status + ")"; })
+        .catch(function (e) { el.textContent = "Fetch blocked/failed: " + e.message; });
     }
-    function doUserLogin() {
-      var c = getSb("authStatus"); if (!c) return;
-      var e = document.getElementById("loginEmail").value.trim(), p = document.getElementById("loginPass").value;
-      document.getElementById
+
+    function sbAuth(path, body, statusId, onOk) {
+      var st = document.getElementById(statusId);
+      st.textContent = "Sending request to Supabase...";
+      fetch(SB_URL + pa
