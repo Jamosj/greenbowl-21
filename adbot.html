@@ -664,5 +664,99 @@
   if(ledgerTab&&!ledgerTab.querySelector("#agrndContractCard"))ledgerTab.insertAdjacentHTML("afterbegin",html);
 })();
 </script>
+<script>
+(function(){
+  var A = window.ADBOT; if (!A) return;
+  var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
+  window.AGRND_TREND_URL = SB_URL + "/functions/v1/sync-niches";
+
+  // Helper to get active Supabase anon/publishable key & auth token if set
+  function sbHeaders() {
+    var key = window.SUPABASE_ANON_KEY || A.anonKey || localStorage.getItem("sb_anon_key") || "";
+    var h = { "Content-Type": "application/json" };
+    if (key) { h["apikey"] = key; h["Authorization"] = "Bearer " + key; }
+    return h;
+  }
+
+  // Inject Live Admin Screening Queue card into Admin tab
+  var host = A.byId("atab-ledger") || A.byId("atab-radar") || document.body;
+  if (host && !A.byId("liveAdminQueueCard")) {
+    host.insertAdjacentHTML("beforeend",
+      '<div class="subcard" id="liveAdminQueueCard" style="margin-top:12px;">' +
+        '<div class="card-head">' +
+          '<strong>Live Partner Screening Queue (Supabase)</strong>' +
+          '<button type="button" class="btn btn-gold" data-action="load-live-queue">Refresh DB Queue</button>' +
+        '</div>' +
+        '<div id="liveQueueStatus" class="muted" style="margin:6px 0;">Click Refresh DB Queue to load advertiser &amp; affiliate applications.</div>' +
+        '<div id="liveQueueList"></div>' +
+      '</div>'
+    );
+  }
+
+  function loadQueue() {
+    var listEl = A.byId("liveQueueList");
+    if (!listEl) return;
+    A.setText("liveQueueStatus", "Fetching from Supabase...");
+    fetch(SB_URL + "/rest/v1/advertiser_applications?select=*&order=created_at.desc&limit=30", {
+      headers: sbHeaders()
+    })
+      .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(rows) {
+        if (!Array.isArray(rows) || !rows.length) {
+          A.setText("liveQueueStatus", "No applications found yet.");
+          listEl.innerHTML = "";
+          return;
+        }
+        A.setText("liveQueueStatus", "Loaded " + rows.length + " live application(s).");
+        listEl.innerHTML = rows.map(function(x) {
+          var badge = x.payment_verified ? "✅ PAID" : "⏳ UNPAID";
+          return '<div class="subcard" style="margin-top:8px;">' +
+            '<strong>' + A.esc(x.company) + '</strong> (' + A.esc(x.role || "Partner") + ') &mdash; ' + badge +
+            '<div class="muted" style="margin:4px 0;">' +
+              A.esc(x.email) + ' &bull; Status: <b>' + A.esc(x.status) + '</b><br>' +
+              'Ref: ' + A.esc(x.paystack_ref || "none") + ' &bull; URL: ' + A.esc(x.target_url || "") +
+            '</div>' +
+            '<div class="row" style="margin-top:6px;">' +
+              '<button type="button" class="btn btn-green" data-action="queue-set-status" data-qid="' + A.esc(x.id) + '" data-qstatus="approved">Approve &amp; Queue</button>' +
+              '<button type="button" class="btn btn-dark" data-action="queue-set-status" data-qid="' + A.esc(x.id) + '" data-qstatus="rejected">Reject</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      })
+      .catch(function(err) {
+        A.setText("liveQueueStatus", "Unable to load queue (check Supabase anon key / RLS policy): " + err);
+      });
+  }
+
+  function updateQueueStatus(id, status) {
+    fetch(SB_URL + "/rest/v1/advertiser_applications?id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: Object.assign({ "Prefer": "return=minimal" }, sbHeaders()),
+      body: JSON.stringify({ status: status })
+    })
+      .then(function(r) {
+        if (!r.ok) return Promise.reject(r.status);
+        A.setText("liveQueueStatus", "Updated application to " + status + ".");
+        loadQueue();
+      })
+      .catch(function(err) {
+        A.setText("liveQueueStatus", "Update blocked (" + err + "). Check admin UPDATE policy in RLS.");
+      });
+  }
+
+  document.addEventListener("click", function(e) {
+    var el = e.target;
+    while (el && el !== document) {
+      var act = el.getAttribute && el.getAttribute("data-action");
+      if (act === "load-live-queue") { loadQueue(); return; }
+      if (act === "queue-set-status") {
+        updateQueueStatus(el.getAttribute("data-qid"), el.getAttribute("data-qstatus"));
+        return;
+      }
+      el = el.parentNode;
+    }
+  });
+})();
+</script>
 </body>
 </html>
