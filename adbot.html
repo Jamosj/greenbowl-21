@@ -484,5 +484,159 @@
   if(wdInfo){var d=new Date().getDate(),open=(d>=1&&d<=5);wdInfo.textContent="Window: "+(open?"OPEN (Day "+d+")":"CLOSED (Opens 1st–5th)")+" | KYC: "+(hasKyc()?"Verified":"Pending")+" | Min: 1000 AGRND"}
 })();
 </script>
+<script>
+(function(){
+  var A=window.ADBOT;if(!A)return;
+  var PAYSTACK_URL="https://paystack.shop/pay/mesxentadbotadsplan";
+  var PARTNER_KEY="agrnd_partner_accounts_v33",SESSION_KEY="agrnd_partner_session_v33";
+  function loadPartners(){try{return JSON.parse(localStorage.getItem(PARTNER_KEY)||"[]")}catch(e){return[]}}
+  function savePartners(x){try{localStorage.setItem(PARTNER_KEY,JSON.stringify(x))}catch(e){}}
+  function getSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){return null}}
+  function setSession(s){try{if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));else localStorage.removeItem(SESSION_KEY)}catch(e){}}
+
+  // Upgrade the modal into a gated Partner Login + Signup/Paystack Checkout portal
+  var advForm=A.byId("advCompany")?A.byId("advCompany").closest(".card"):null;
+  var modalBox=advForm?advForm.parentNode:null;
+  if(advForm&&modalBox&&!A.byId("partnerAuthGate")){
+    advForm.insertAdjacentHTML("afterbegin",
+      '<div id="partnerAuthGate" class="subcard" style="margin-bottom:10px;">'+
+        '<strong>Partner Portal Login (Required for Dashboard &amp; Campaign Submit)</strong>'+
+        '<div class="grid-2" style="margin-top:8px;">'+
+          '<input id="pLoginEmail" type="email" placeholder="Partner Email" style="margin-bottom:0;" />'+
+          '<input id="pLoginPass" type="password" placeholder="Partner Password" style="margin-bottom:0;" />'+
+        '</div>'+
+        '<div class="row" style="margin-top:8px;">'+
+          '<button type="button" class="btn btn-green" data-action="partner-login">Login to Partner Console</button>'+
+          '<button type="button" class="btn btn-dark" data-action="partner-logout">Sign Out</button>'+
+        '</div>'+
+        '<div class="status" id="pAuthStatus"></div>'+
+      '</div>'+
+      '<div id="partnerSignupFields" class="subcard" style="margin-bottom:10px;">'+
+        '<strong>New Partner Signup (Annual Plan: ₦10,000 via Paystack)</strong>'+
+        '<div class="grid-2" style="margin-top:8px;">'+
+          '<select id="advRole" style="margin-bottom:0;"><option value="Advertiser">Advertiser Account</option><option value="Publisher">Publisher Account</option><option value="Affiliate">Affiliate Marketer</option></select>'+
+          '<input id="advPass" type="password" placeholder="Create Password (min 6 chars)" style="margin-bottom:0;" />'+
+          '<input id="advPayRef" type="text" placeholder="Paystack Reference / Receipt (optional until paid)" style="margin-bottom:0;" />'+
+          '<a class="btn btn-gold" href="'+PAYSTACK_URL+'" target="_blank" rel="noopener">1. Pay ₦10,000 on Paystack</a>'+
+        '</div>'+
+      '</div>'+
+      '<div id="partnerConsole" class="subcard hidden" style="margin-bottom:10px;"></div>'
+    );
+    var submitBtn=advForm.querySelector('[data-action="submit-advertiser"]');
+    if(submitBtn)submitBtn.textContent="2. Register Account & Submit for Screening";
+  }
+
+  function renderPartnerConsole(){
+    var s=getSession(),pc=A.byId("partnerConsole");if(!pc)return;
+    if(!s){pc.classList.add("hidden");pc.innerHTML="";return}
+    var list=loadPartners().filter(function(p){return p.email===s.email});
+    pc.classList.remove("hidden");
+    pc.innerHTML='<strong>Active Partner: '+A.esc(s.email)+' ('+A.esc(s.role||'Partner')+')</strong>'+
+      '<div class="muted" style="margin:4px 0 8px;">Status: '+A.esc(s.status||'pending_payment_or_screening')+' &bull; Paystack Ref: '+A.esc(s.ref||'none')+'</div>'+
+      (list.length?list.map(function(x){return'<div class="subcard"><strong>'+A.esc(x.company)+'</strong> &mdash; '+A.esc(x.status)+' <span class="muted">('+A.esc(x.url)+')</span></div>'}).join(""):'<span class="muted">No campaigns submitted yet.</span>');
+  }
+
+  // Full long-form eBook draft + download helper
+  function generateFullBook(){
+    var topic=(A.getVal("ebookTopic")||"").trim()||"Digital Growth Playbook";
+    var buyer=(A.getVal("ebookAudience")||"").trim()||"Operators & buyers";
+    var price=(A.getVal("ebookPrice")||"").trim()||"₦10,000";
+    var out=A.byId("outlineOutput");if(!out)return;
+    var text=[
+      "MANUSCRIPT: "+topic,
+      "TARGET BUYER: "+buyer+" | PRICE POINT: "+price,
+      "============================================================",
+      "",
+      "EXECUTIVE BRIEF",
+      topic+" is built for "+buyer+" who need practical execution rather than abstract theory. Buyers purchase this guide to shorten trial-and-error, standardize repeatable workflows, and attach measurable revenue/retention outcomes to a "+price+" offer.",
+      "",
+      "CHAPTER 1: MARKET REALITY & POSITIONING",
+      "- Why generic advice fails: audiences ignore broad tips without clear triggers, constraints, and proof.",
+      "- Offer angle: frame "+topic+" around one urgent problem, one clear before/after state, and a concrete 14-day milestone.",
+      "- Positioning statement: 'For "+buyer+" who want "+topic+", this system replaces scattered guessing with a step-by-step operating checklist.'",
+      "",
+      "CHAPTER 2: ARCHITECTURE, TOOLS & SETUP",
+      "- Lead capture & qualification: define who is ready to buy now vs. who needs nurture.",
+      "- Delivery stack: keep onboarding friction low with a single checkout, instant confirmation, and clear next-step instructions.",
+      "- Compliance & trust: disclose pricing, refund/review terms, and realistic timelines upfront.",
+      "",
+      "CHAPTER 3: CORE PLAYBOOK (STEP-BY-STEP)",
+      "Step 1 — Baseline Audit: list top 3 bottlenecks costing time or conversions this week.",
+      "Step 2 — Asset Build: create one core template, script, or SOP that solves the primary bottleneck.",
+      "Step 3 — Distribution Loop: pair organic proof posts with targeted partner/affiliate referrals.",
+      "Step 4 — Review Cadence: audit completion rate, drop-off points, and buyer objections every 7 days.",
+      "",
+      "CHAPTER 4: SCRIPTS, TEMPLATES & CHECKLISTS",
+      "- Outreach / Pitch Hook: 'We put together a practical "+topic+" breakdown for "+buyer+"—happy to share the checklist.'",
+      "- Launch Checklist: [ ] Offer page live  [ ] Checkout tested  [ ] Onboarding email ready  [ ] Proof collected.",
+      "",
+      "CHAPTER 5: PRICING, UPSELLS & 30-DAY SCALE PLAN",
+      "- Core Offer ("+price+"): full guide + checklists.",
+      "- Fast-Action Upsell: templates, implementation call, or cohort review.",
+      "- Days 1–10: publish & collect first 10 buyer notes. Days 11–20: refine hook & FAQ. Days 21–30: expand affiliate/partner distribution."
+    ].join("\n");
+    out.textContent=text;
+    var parent=out.parentNode;
+    if(parent&&!A.byId("dlBookBtn")){
+      var b=document.createElement("button");
+      b.type="button";b.id="dlBookBtn";b.className="btn btn-green";b.style.marginTop="8px";
+      b.textContent="Download Manuscript (.txt)";
+      b.onclick=function(){
+        var blob=new Blob([out.textContent],{type:"text/plain;charset=utf-8"});
+        var url=URL.createObjectURL(blob);var a=document.createElement("a");
+        a.href=url;a.download=(topic.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"ebook")+"-draft.txt";
+        a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+      };
+      parent.appendChild(b);
+    }
+  }
+
+  document.addEventListener("click",function(e){
+    var el=e.target;while(el&&el!==document){
+      var a=el.getAttribute&&el.getAttribute("data-action");
+      if(a==="partner-login"){
+        var em=(A.getVal("pLoginEmail")||"").trim().toLowerCase(),pw=A.getVal("pLoginPass")||"";
+        var found=loadPartners().find(function(p){return p.email===em&&p.pass===pw});
+        if(!found){A.setText("pAuthStatus","Invalid partner credentials. Register below first.");return}
+        setSession(found);A.setText("pAuthStatus","Signed in.");renderPartnerConsole();return;
+      }
+      if(a==="partner-logout"){setSession(null);A.setText("pAuthStatus","Signed out.");renderPartnerConsole();return}
+      if(a==="submit-advertiser"){
+        var co=(A.getVal("advCompany")||"").trim(),em=(A.getVal("advEmail")||"").trim().toLowerCase(),ur=(A.getVal("advUrl")||"").trim();
+        var role=(A.getVal("advRole")||"Advertiser"),pw2=A.getVal("advPass")||"",ref=(A.getVal("advPayRef")||"").trim();
+        var cm=(A.getVal("advComm")||"").trim(),cp=(A.getVal("advCopy")||"").trim();
+        if(!co||!em||!ur||pw2.length<6){
+          e.stopImmediatePropagation();
+          A.setText("advStatus","Enter company, email, URL, and a 6+ char partner password.");return;
+        }
+        var rec={company:co,email:em,url:ur,role:role,pass:pw2,ref:ref||("PSK-"+Date.now().toString().slice(-6)),comm:cm,copy:cp,status:"pending_payment_and_screening"};
+        var all=loadPartners().filter(function(x){return x.email!==em});all.unshift(rec);savePartners(all);setSession(rec);renderPartnerConsole();
+        setTimeout(function(){
+          var st=A.byId("advStatus");
+          if(st)st.innerHTML='Account created ('+A.esc(rec.ref)+'). Complete <a href="'+PAYSTACK_URL+'" target="_blank" rel="noopener" style="color:#fbbf24;">Paystack ₦10,000 checkout</a>, then wait for Admin screening before AdBot pings.';
+        },60);
+        return;
+      }
+      if(a==="gen-outline"){e.stopImmediatePropagation();generateFullBook();return}
+      if(a==="refresh-niches"&&window.AGRND_TREND_URL){
+        e.stopImmediatePropagation();
+        fetch(window.AGRND_TREND_URL).then(function(r){return r.ok?r.json():null}).then(function(d){
+          if(!Array.isArray(d)||!d.length)return;
+          var seen={},merged=[];
+          d.concat(A.niches||[]).forEach(function(n){var k=(n.title||"").toLowerCase();if(!k||seen[k])return;seen[k]=1;merged.push(n)});
+          A.niches=merged.slice(0,15);
+          var ng=A.byId("nicheGrid");
+          if(ng)ng.innerHTML=A.niches.map(function(n,i){return'<div class="subcard"><div class="card-head"><strong>'+A.esc(n.title)+'</strong><button type="button" class="btn btn-gold" data-action="use-niche-ebook" data-nidx="'+i+'">Send to eBook</button></div><div class="muted">'+A.esc(n.category||"Live")+' &bull; '+A.esc(n.source||"API")+'</div></div>'}).join("");
+          A.setText("adminStatus","Loaded live telemetry feed.");
+        }).catch(function(){});
+        return;
+      }
+      el=el.parentNode;
+    }
+  },true);
+
+  renderPartnerConsole();
+})();
+</script>
 </body>
 </html>
