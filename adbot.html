@@ -352,5 +352,137 @@
   loadMine();refreshWdInfo();renderScreen();
 })();
 </script>
+<script>
+(function(){
+  var A=window.ADBOT;if(!A)return;
+  var PAYSTACK_URL="https://paystack.shop/pay/mesxentadbotadsplan";
+  var SEED_TRENDS=[
+    {title:"AI Agents for Small Businesses",category:"AI & Productivity",audience:"Founders & ops leads",avg_price:"₦10,000–₦35,000",source:"Global Search/Dev Feed"},
+    {title:"Zero-Based Household Cashflow Kits",category:"Personal Finance",audience:"Young professionals",avg_price:"₦5,000–₦18,000",source:"Consumer Finance Feed"},
+    {title:"High-Protein Meal Prep & Macros",category:"Health & Food",audience:"Gym & campus buyers",avg_price:"₦4,000–₦15,000",source:"Wellness Trend Feed"},
+    {title:"Short-Form UGC Ad Scripts",category:"AI & Productivity",audience:"Creators & agencies",avg_price:"₦7,500–₦25,000",source:"Creator Economy Feed"},
+    {title:"Agri-Input & Cold-Chain Playbooks",category:"Health & Food",audience:"Agro processors",avg_price:"₦15,000–₦50,000",source:"Agro Market Feed"},
+    {title:"Freelance Proposal & Retainer Vault",category:"Personal Finance",audience:"Remote contractors",avg_price:"₦6,000–₦20,000",source:"Career Market Feed"}
+  ];
+  var cursor=0;
+
+  // 1. Move Advertiser box into a closable modal/drawer with direct Paystack link
+  var advCard=null;
+  var h3s=document.querySelectorAll("#publicLanding .card h3");
+  for(var i=0;i<h3s.length;i++){if(h3s[i].textContent.indexOf("Advertise With Us")!==-1){advCard=h3s[i].parentNode;break}}
+  if(advCard&&!A.byId("advModal")){
+    advCard.classList.add("hidden");
+    var bar=document.createElement("div");
+    bar.className="card";
+    bar.style.textAlign="center";
+    bar.innerHTML='<strong>Advertisers, Publishers &amp; Affiliates</strong><p class="muted" style="margin:6px 0 10px;">Annual Plan: ₦10,000/yr via Paystack. Accounts require payment, email check &amp; Admin screening before AdBot pings.</p><div class="row" style="justify-content:center;"><button type="button" class="btn btn-blue" data-action="open-adv-modal">Open Advertiser / Affiliate Portal</button><a class="btn btn-gold" href="'+PAYSTACK_URL+'" target="_blank" rel="noopener">Pay Annual Plan (Paystack)</a></div>';
+    var pub=A.byId("publicLanding");if(pub)pub.appendChild(bar);
+
+    var modal=document.createElement("div");
+    modal.id="advModal";
+    modal.className="hidden";
+    modal.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;padding:16px;overflow:auto;display:none;align-items:center;justify-content:center;";
+    var box=document.createElement("div");
+    box.className="login-box";
+    box.style.cssText="position:relative;max-width:560px;width:100%;margin:auto;";
+    var closeBtn=document.createElement("button");
+    closeBtn.type="button";closeBtn.className="btn btn-dark";closeBtn.setAttribute("data-action","close-adv-modal");
+    closeBtn.style.cssText="position:absolute;top:14px;right:14px;";closeBtn.textContent="Close ×";
+    advCard.classList.remove("hidden");advCard.style.marginBottom="0";
+    box.appendChild(closeBtn);box.appendChild(advCard);modal.appendChild(box);document.body.appendChild(modal);
+  }
+
+  function setAdvModal(open){var m=A.byId("advModal");if(!m)return;m.style.display=open?"flex":"none";m.classList.toggle("hidden",!open)}
+
+  // 2. Deduplicated rotating trend scanner (optional live JSON/RSS endpoint via window.AGRND_TREND_URL)
+  function scanTrends(cb){
+    function finish(list){
+      var seen={},merged=[];
+      list.concat(A.niches||[]).forEach(function(n){
+        var k=(n.title||"").toLowerCase();if(!k||seen[k])return;seen[k]=1;merged.push(n);
+      });
+      A.niches=merged.slice(0,12);
+      var ng=A.byId("nicheGrid");
+      if(ng)ng.innerHTML=A.niches.map(function(n,idx){
+        return'<div class="subcard"><div class="card-head"><strong>'+A.esc(n.title)+'</strong><button type="button" class="btn btn-gold" data-action="use-niche-ebook" data-nidx="'+idx+'">Send to eBook</button></div><div class="muted">'+A.esc(n.category||"Trend")+' &bull; '+A.esc(n.avg_price||"")+' &bull; '+A.esc(n.source||"Curated")+'</div></div>';
+      }).join("");
+      if(cb)cb();
+    }
+    if(window.AGRND_TREND_URL){
+      fetch(window.AGRND_TREND_URL).then(function(r){return r.ok?r.json():null}).then(function(d){
+        if(Array.isArray(d)&&d.length){finish(d);return}
+        var batch=[];for(var k=0;k<3;k++){batch.push(SEED_TRENDS[(cursor+k)%SEED_TRENDS.length])}cursor=(cursor+3)%SEED_TRENDS.length;finish(batch);
+      }).catch(function(){
+        var batch=[];for(var k=0;k<3;k++){batch.push(SEED_TRENDS[(cursor+k)%SEED_TRENDS.length])}cursor=(cursor+3)%SEED_TRENDS.length;finish(batch);
+      });
+    }else{
+      var batch=[];for(var k=0;k<3;k++){batch.push(SEED_TRENDS[(cursor+k)%SEED_TRENDS.length])}cursor=(cursor+3)%SEED_TRENDS.length;finish(batch);
+    }
+  }
+
+  // 3. Full multi-section eBook draft generator
+  function buildFullDraft(){
+    var topic=(A.getVal("ebookTopic")||"").trim()||"Practical Digital Playbook";
+    var buyer=(A.getVal("ebookAudience")||"").trim()||"Everyday buyers";
+    var price=(A.getVal("ebookPrice")||"").trim()||"₦10,000";
+    var out=A.byId("outlineOutput");if(!out)return;
+    out.textContent=[
+      "TITLE: "+topic+" (Target Price: "+price+" | Reader: "+buyer+")",
+      "",
+      "CHAPTER 1 — WHY THIS MATTERS NOW",
+      "Most buyers waste weeks on theory. "+topic+" focuses on repeatable execution for "+buyer+" using low-cost tools, clear checklists, and measurable weekly targets.",
+      "",
+      "CHAPTER 2 — CORE SYSTEM & SETUP",
+      "Start with one clear offer, define your audience pain point in one sentence, and set up a simple capture-to-delivery flow before spending on ads.",
+      "",
+      "CHAPTER 3 — STEP-BY-STEP EXECUTION",
+      "1. Audit current bottlenecks and remove high-friction steps.",
+      "2. Publish one flagship asset or bundle priced around "+price+".",
+      "3. Track conversion weekly and double down on the top-performing hook.",
+      "",
+      "CHAPTER 4 — 14-DAY LAUNCH & MONETIZATION SPRINT",
+      "Days 1–3: Draft & package. Days 4–7: Proof & testimonials. Days 8–14: Distribution, follow-ups, and upsell."
+    ].join("\n");
+  }
+
+  // 4. Withdrawal KYC check helper (checks Supabase user_metadata or local kyc flag)
+  function hasKyc(){
+    try{
+      if(A.currentUser&&A.currentUser.user_metadata&&A.currentUser.user_metadata.kyc_verified===true)return true;
+      if(A.currentUser&&localStorage.getItem("agrnd_kyc_"+A.currentUser.email)==="verified")return true;
+    }catch(e){}
+    return false;
+  }
+
+  document.addEventListener("click",function(e){
+    var el=e.target;while(el&&el!==document){
+      var a=el.getAttribute&&el.getAttribute("data-action");
+      if(a==="open-adv-modal"){setAdvModal(true);return}
+      if(a==="close-adv-modal"){setAdvModal(false);return}
+      if(a==="refresh-niches"){e.stopImmediatePropagation();scanTrends(function(){A.setText("adminStatus","Rotated global trend batch.")});return}
+      if(a==="gen-outline"){e.stopImmediatePropagation();buildFullDraft();return}
+      if(a==="submit-advertiser"){
+        setTimeout(function(){
+          var st=A.byId("advStatus");
+          if(st)st.innerHTML='Application queued for screening. Complete annual Paystack checkout: <a href="'+PAYSTACK_URL+'" target="_blank" rel="noopener" style="color:#fbbf24;">'+PAYSTACK_URL+'</a>';
+        },50);
+        return;
+      }
+      if(a==="request-withdraw"){
+        if(!hasKyc()){
+          e.stopImmediatePropagation();
+          A.setText("wdStatus","KYC verification required before requesting a withdrawal.");
+          return;
+        }
+      }
+      el=el.parentNode;
+    }
+  },true);
+
+  // Ensure Wallet withdrawal info reflects real KYC status
+  var wdInfo=A.byId("wdInfo");
+  if(wdInfo){var d=new Date().getDate(),open=(d>=1&&d<=5);wdInfo.textContent="Window: "+(open?"OPEN (Day "+day+")":"CLOSED (Opens 1st–5th)")+" | KYC: "+(hasKyc()?"Verified":"Pending")+" | Min: 1000 AGRND"}
+})();
+</script>
 </body>
 </html>
