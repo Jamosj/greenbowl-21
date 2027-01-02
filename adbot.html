@@ -481,7 +481,7 @@
 
   // Ensure Wallet withdrawal info reflects real KYC status
   var wdInfo=A.byId("wdInfo");
-  if(wdInfo){var d=new Date().getDate(),open=(d>=1&&d<=5);wdInfo.textContent="Window: "+(open?"OPEN (Day "+day+")":"CLOSED (Opens 1st–5th)")+" | KYC: "+(hasKyc()?"Verified":"Pending")+" | Min: 1000 AGRND"}
+  if(wdInfo){var d=new Date().getDate(),open=(d>=1&&d<=5);wdInfo.textContent="Window: "+(open?"OPEN (Day "+d+")":"CLOSED (Opens 1st–5th)")+" | KYC: "+(hasKyc()?"Verified":"Pending")+" | Min: 1000 AGRND"}
 })();
 </script>
 </body>
