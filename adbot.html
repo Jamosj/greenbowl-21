@@ -10,8 +10,8 @@
       --muted:#95b3a2; --gold:#f59e0b; --green:#198754; --blue:#0ba4db;
       --purple:#8b5cf6; --border:#253d30;
     }
-    * { box-sizing:border-box; margin:0; padding:0; min-width:0; }
-    html, body { width:100%; min-height:100%; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.5; overflow-x:clip; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html, body { width:100%; min-height:100%; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.5; }
     body { padding:12px; }
     .wrap { width:100%; max-width:1080px; margin:0 auto; }
 
@@ -25,13 +25,13 @@
     .hero p { color:#d2ebd9; font-size:14px; margin-top:8px; max-width:740px; margin-inline:auto; }
     .offer-box { background:rgba(245,158,11,0.14); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-top:14px; font-size:13px; color:#fef3c7; }
 
-    .grid { display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:12px; }
-    @media (min-width:768px) { .grid-2 { grid-template-columns:1fr 1fr; } }
+    .cols { display:flex; flex-direction:column; gap:12px; margin-bottom:12px; }
+    @media (min-width:768px) { .cols { flex-direction:row; align-items:stretch; } .cols > * { flex:1 1 0; } }
 
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
-    @media (min-width:768px) { .stats { grid-template-columns:repeat(4,1fr); } }
+    .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+    @media (min-width:768px) { .stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
-    .card, .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .card, .panel { width:100%; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
     .card h3, .panel h2 { color:var(--gold); font-size:16px; margin-bottom:10px; }
     .panel h2 { border-left:3px solid var(--green); padding-left:8px; }
     .subcard { background:#0d1912; border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:8px; }
@@ -51,7 +51,7 @@
     .btn-gold { background:var(--gold); color:#111; }
     .btn-green { background:var(--green); color:#fff; }
     .btn-blue { background:var(--blue); color:#fff; }
-    .btn-purple { background:var(--purple); color:#fff; }
+    .btn-purple { background:linear-gradient(90deg,#198754,#8b5cf6); color:#fff; }
     .btn-dark { background:#23382c; color:var(--ink); }
 
     .stat { background:#0c1711; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
@@ -65,301 +65,8 @@
     .status { font-size:13px; color:#7dd3fc; min-height:22px; font-weight:600; word-break:break-word; margin-top:6px; }
     .login-box { width:100%; max-width:440px; margin:20px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; }
     .login-box h2 { color:var(--gold); font-size:19px; margin-bottom:6px; }
-    .debug-bar { margin-top:14px; padding:10px 12px; border-radius:10px; background:#0b140f; border:1px solid var(--border); color:#95b3a2; font-size:12px; }
+    .footer-note { margin-top:14px; padding:10px 12px; border-radius:10px; background:#0b140f; border:1px solid var(--border); color:#95b3a2; font-size:12px; text-align:center; }
   </style>
-  <script>
-    var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    var SB_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    var accessToken = "";
-    var currentUser = null;
-    var activeView = "publicLanding";
-    var adsList = [{ brand: "GreenBowl 21", title: "Fresh Healthy Bowls & Drinks", target_link: "index.html" }];
-    var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
-    var niches = [
-      { title: "AI Workflow Playbooks", category: "AI & Productivity", audience: "9-to-5 staff, freelancers", demand_score: 96, avg_price: "₦5,000 – ₦25,000" },
-      { title: "Salary Budget Systems", category: "Personal Finance", audience: "Job earners, gig workers", demand_score: 94, avg_price: "₦3,000 – ₦12,000" }
-    ];
-    var campaigns = [], pings = [];
-
-    function byId(id) { return document.getElementById(id); }
-    function setText(id, v) { var el = byId(id); if (el) el.textContent = String(v); }
-    function setVal(id, v) { var el = byId(id); if (el) el.value = String(v); }
-    function getVal(id) { var el = byId(id); return el ? el.value : ""; }
-    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-    function sbHeaders() {
-      return { "apikey": SB_KEY, "Content-Type": "application/json", "Authorization": "Bearer " + (accessToken || SB_KEY) };
-    }
-
-    function updateDebug() {
-      var who = currentUser && currentUser.email ? currentUser.email : "guest";
-      setText("debugLine", "Build v16 | View: " + activeView + " | User: " + who);
-    }
-
-    function openView(id) {
-      var secs = ["publicLanding", "adminGate", "userApp", "adminApp"];
-      activeView = id;
-      for (var i = 0; i < secs.length; i++) {
-        var el = byId(secs[i]);
-        if (el) el.style.display = (secs[i] === id) ? "block" : "none";
-      }
-      if (id === "userApp") {
-        switchTab("utab", "user-tab", "utab-mine", document.querySelector(".user-tab"));
-      } else if (id === "adminApp") {
-        switchTab("atab", "admin-tab", "atab-radar", document.querySelector(".admin-tab"));
-      }
-      updateDebug();
-      window.scrollTo(0, 0);
-    }
-
-    function switchTab(prefix, btnClass, activeId, btn) {
-      var btns = document.querySelectorAll("." + btnClass);
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
-      if (btn) btn.classList.add("active");
-      var panels = document.querySelectorAll("." + prefix + "-panel");
-      for (var j = 0; j < panels.length; j++) {
-        panels[j].style.display = (panels[j].id === activeId) ? "block" : "none";
-      }
-    }
-
-    window.addEventListener("error", function (ev) {
-      var msg = "JS Error: " + (ev.message || "Unknown error");
-      setText("authStatus", msg);
-      setText("gateStatus", msg);
-      setText("userStatus", msg);
-      setText("adminStatus", msg);
-      setText("debugLine", "Build v16 | " + msg);
-    });
-
-    function pingSupabase() {
-      setText("diagLine", "Checking Supabase Auth...");
-      fetch(SB_URL + "/auth/v1/settings", { headers: { "apikey": SB_KEY } })
-        .then(function (r) { setText("diagLine", "Auth reachable (HTTP " + r.status + ") — Build v16"); })
-        .catch(function (e) { setText("diagLine", "Fetch error: " + e.message); });
-    }
-
-    function sbAuth(path, body, statusId, onOk) {
-      setText(statusId, "Connecting to Supabase...");
-      fetch(SB_URL + path, {
-        method: "POST",
-        headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      }).then(function (res) {
-        return res.text().then(function (txt) {
-          var data = {};
-          try { data = JSON.parse(txt); } catch (e) { data = { message: txt }; }
-          return { ok: res.ok, status: res.status, data: data };
-        });
-      }).then(function (r) {
-        if (!r.ok) {
-          setText(statusId, "Error (" + r.status + "): " + (r.data.error_description || r.data.msg || r.data.message || "Authentication failed."));
-          return;
-        }
-        setText(statusId, "");
-        onOk(r.data);
-      }).catch(function (err) {
-        setText(statusId, "Network error: " + err.message);
-      });
-    }
-
-    function doSignup() {
-      var email = getVal("signupEmail").trim(), pass = getVal("signupPass");
-      if (!email || pass.length < 6) { setText("signupStatus", "Enter a valid email and password (min 6 chars)."); return; }
-      sbAuth("/auth/v1/signup", { email: email, password: pass }, "signupStatus", function () {
-        setText("signupStatus", "Signup succeeded! Check your email to verify, then login.");
-      });
-    }
-
-    function doUserLogin() {
-      var email = getVal("loginEmail").trim(), pass = getVal("loginPass");
-      if (!email || !pass) { setText("authStatus", "Enter your email and password."); return; }
-      sbAuth("/auth/v1/token?grant_type=password", { email: email, password: pass }, "authStatus", function (d) {
-        accessToken = d.access_token || "";
-        currentUser = d.user || { email: email };
-        setText("userBadge", "Verified Pioneer: " + currentUser.email);
-        setVal("walletInput", localStorage.getItem("agrnd_wallet_" + currentUser.email) || "");
-        loadAds();
-        loadForum();
-        openView("userApp");
-      });
-    }
-
-    function doAdminLogin() {
-      var email = getVal("gateEmail").trim(), pass = getVal("gatePass");
-      if (!email || !pass) { setText("gateStatus", "Enter admin email and password."); return; }
-      sbAuth("/auth/v1/token?grant_type=password", { email: email, password: pass }, "gateStatus", function (d) {
-        accessToken = d.access_token || "";
-        currentUser = d.user || { email: email };
-        setText("adminEmailLabel", "Admin: " + currentUser.email);
-        renderAdminData();
-        loadAdminData();
-        openView("adminApp");
-      });
-    }
-
-    function doLogout() {
-      if (mineTimer) { clearInterval(mineTimer); mineTimer = null; }
-      accessToken = "";
-      currentUser = null;
-      openView("publicLanding");
-    }
-
-    function sbGet(t, q, cb) {
-      fetch(SB_URL + "/rest/v1/" + t + (q || ""), { headers: sbHeaders() })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (Array.isArray(d)) cb(d); })
-        .catch(function () {});
-    }
-
-    function sbPost(t, o, cb) {
-      fetch(SB_URL + "/rest/v1/" + t, { method: "POST", headers: sbHeaders(), body: JSON.stringify(o) })
-        .then(function () { if (cb) cb(); })
-        .catch(function () {});
-    }
-
-    function loadAds() {
-      sbGet("adbot_campaigns", "?select=*&status=eq.active&limit=20", function (d) { if (d.length) adsList = d; });
-    }
-
-    function loadForum() {
-      sbGet("agrnd_forum_posts", "?select=*&order=created_at.desc&limit=20", function (d) {
-        var feed = byId("forumFeed");
-        if (!feed) return;
-        feed.innerHTML = d.length
-          ? d.map(function (p) { return '<div class="subcard"><div class="card-head"><strong>' + esc(p.author_name) + '</strong><span class="muted">' + esc(p.category) + '</span></div><p style="font-size:13px;margin-top:4px;">' + esc(p.content) + '</p></div>'; }).join("")
-          : '<span class="muted">No posts yet.</span>';
-      });
-    }
-
-    function rewardUser(amt, type) {
-      if (!currentUser || earnedToday >= dailyCap) return;
-      earnedToday = Math.min(dailyCap, earnedToday + amt);
-      setText("todayEarned", earnedToday.toFixed(2));
-      setText("adsShared", String(adsShared));
-      sbPost("agrnd_rewards_log", { user_email: currentUser.email, action_type: type, agrnd_amount: amt });
-      sbPost("ad_impressions", { brand: "AGRND Network", expression_type: type, device_info: currentUser.email, page_source: "adbot_superapp", token_reward: amt, mint_batch_status: "pending" });
-    }
-
-    function toggleMining() {
-      var btn = byId("toggleMineBtn");
-      if (mineTimer) {
-        clearInterval(mineTimer);
-        mineTimer = null;
-        setText("nodeStatus", "Paused");
-        if (btn) btn.textContent = "Activate Device AdBot & Start Mining";
-        return;
-      }
-      function tick() {
-        var ad = adsList[adIdx % adsList.length];
-        adIdx++;
-        var slot = byId("adSlot");
-        if (slot) {
-          slot.innerHTML = '<strong>' + esc(ad.brand) + '</strong><p style="margin:6px 0;font-size:13px;">' + esc(ad.title) + '</p>' +
-            (ad.target_link ? '<a class="btn btn-gold" href="' + esc(ad.target_link) + '" target="_blank" rel="noopener">Open Campaign</a>' : '');
-        }
-        adsShared++;
-        rewardUser(0.5, "adbot_device_ping");
-        setText("userStatus", "Ad expression distributed (+0.5 AGRND pending proof).");
-      }
-      setText("nodeStatus", "Active");
-      if (btn) btn.textContent = "Pause Device AdBot Node";
-      tick();
-      mineTimer = setInterval(tick, 30000);
-    }
-
-    function submitPost() {
-      if (!currentUser) return;
-      var txt = getVal("postContent").trim();
-      if (!txt) return;
-      sbPost("agrnd_forum_posts", { author_email: currentUser.email, author_name: currentUser.email.split("@")[0], content: txt, category: getVal("postCat") }, function () {
-        setVal("postContent", "");
-        rewardUser(1.0, "forum_post");
-        loadForum();
-      });
-    }
-
-    function playTap() {
-      tapScore++;
-      if (tapScore >= 10) {
-        tapScore = 0;
-        rewardUser(1.0, "arcade_game");
-        setText("userStatus", "+1.0 AGRND arcade reward!");
-      }
-      setText("tapScore", String(tapScore));
-    }
-
-    function saveWallet() {
-      if (!currentUser) return;
-      localStorage.setItem("agrnd_wallet_" + currentUser.email, getVal("walletInput").trim());
-      setText("userStatus", "Polygon wallet saved.");
-    }
-
-    function renderAdminData() {
-      var f = getVal("nicheFilter") || "All";
-      var ng = byId("nicheGrid");
-      if (ng) {
-        ng.innerHTML = niches.filter(function (n) { return f === "All" || n.category === f; }).map(function (n) {
-          return '<div class="subcard"><div class="card-head"><strong>' + esc(n.title) + '</strong><span class="score">' + (n.demand_score || 88) + '/100</span></div><div class="muted">' + esc(n.category) + ' &bull; ' + esc(n.avg_price) + '</div></div>';
-        }).join("");
-      }
-      var cg = byId("campaignGrid");
-      if (cg) {
-        cg.innerHTML = campaigns.map(function (c) {
-          return '<div class="subcard"><strong>' + esc(c.title) + '</strong><div class="muted">' + esc(c.brand) + '</div></div>';
-        }).join("");
-      }
-      var pend = 0, mint = 0;
-      var pHtml = pings.map(function (p, i) {
-        if (p.mint_batch_status === "minted_on_vestascan") mint++; else pend++;
-        if (i >= 9) return "";
-        return '<div class="subcard"><div class="card-head"><strong>' + esc(p.brand) + '</strong><span class="score ' + (p.mint_batch_status === "minted_on_vestascan" ? "" : "score-purple") + '">' + esc(p.mint_batch_status) + '</span></div></div>';
-      }).join("");
-      setText("pendingPings", String(pend));
-      setText("mintedPings", String(mint));
-      var pg = byId("pingGrid");
-      if (pg) pg.innerHTML = pHtml || '<span class="muted">No pings yet.</span>';
-    }
-
-    function loadAdminData() {
-      sbGet("niche_opportunities", "?select=*&order=created_at.desc", function (d) { if (d.length) { niches = d; renderAdminData(); } });
-      sbGet("adbot_campaigns", "?select=*&order=created_at.desc", function (d) { campaigns = d; renderAdminData(); });
-      sbGet("ad_impressions", "?select=*&order=created_at.desc&limit=100", function (d) { pings = d; renderAdminData(); });
-    }
-
-    function saveNiche() {
-      var o = { title: getVal("newNicheTitle").trim(), category: getVal("newNicheCat"), audience: getVal("newNicheAudience").trim(), avg_price: getVal("newNichePrice").trim(), demand_score: 88 };
-      if (!o.title) return;
-      sbPost("niche_opportunities", o, function () { niches.unshift(o); renderAdminData(); });
-    }
-
-    function genOutline() {
-      setText("outlineOutput", "TITLE: " + (getVal("ebookTopic") || "Quick Guide") + "\n1. Problem & Hook\n2. Framework\n3. Templates\n4. 7-Day Plan");
-    }
-
-    function copyOutline() {
-      var out = byId("outlineOutput");
-      if (out && navigator.clipboard) navigator.clipboard.writeText(out.textContent);
-    }
-
-    function saveCampaign() {
-      var o = { brand: getVal("campBrand"), title: getVal("campTitle").trim(), niche: getVal("campNiche").trim(), target_link: getVal("campLink").trim(), copy_text: getVal("campCopy").trim(), status: "active" };
-      if (!o.title) return;
-      sbPost("adbot_campaigns", o, function () { campaigns.unshift(o); renderAdminData(); setText("adminStatus", "Campaign published live!"); });
-    }
-
-    function confirmBatch() {
-      var tx = getVal("txUrlInput").trim();
-      if (!tx) return;
-      fetch(SB_URL + "/rest/v1/ad_impressions?mint_batch_status=eq.pending", {
-        method: "PATCH",
-        headers: sbHeaders(),
-        body: JSON.stringify({ mint_batch_status: "minted_on_vestascan", vestascan_tx_url: tx })
-      }).then(loadAdminData);
-    }
-
-    window.addEventListener("DOMContentLoaded", function () {
-      openView("publicLanding");
-    });
-  </script>
 </head>
 <body>
   <div class="wrap">
@@ -377,9 +84,17 @@
         </div>
       </div>
 
-      <div class="grid grid-2">
+      <div class="cols">
         <div class="card">
           <h3>Create Account (Email Verification)</h3>
           <input id="signupEmail" type="email" placeholder="Your Email Address" autocomplete="email" />
           <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" autocomplete="new-password" />
-          <button type="button" class="btn btn-gold btn-block
+          <button type="button" class="btn btn-gold btn-block" onclick="doSignup()">Sign Up &amp; Verify Email</button>
+          <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
+          <div class="status" id="signupStatus"></div>
+        </div>
+
+        <div class="card">
+          <h3>Pioneer Login</h3>
+          <input id="loginEmail" type="email" placeholder="Verified Email Address" autocomplete="username" />
+          <input id="loginPass"
