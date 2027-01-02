@@ -198,6 +198,37 @@
       window.__adbotReady=true;updateFooter("ready");
     }catch(err){var d=document.getElementById("debugLine"),g=document.getElementById("diagLine"),m="INIT ERR: "+(err&&err.message?err.message:err);if(d)d.textContent=m;if(g)g.textContent=m}})();
   </script>
+  <script>
+(function(){
+  var KEY="agrnd_master_arcade_v30";
+  var store={games:[{title:"AGRND Turbo Demo",mode:"html",url:"",reward:.5,html:"<!doctype html><body style='margin:0;background:#08100c;color:#f59e0b;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;text-align:center'><div><h2>Embed Ready</h2><p style='color:#ccebd9'>Load any Vercel/HTML5 game URL or HTML from Admin.</p></div></body>"}],affiliates:[{brand:"GreenBowl 21",pitch:"Healthy campus bowls & referral link",url:"index.html",comm:"15%"}],advertisers:[]};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p.games&&p.games.length)store.games=p.games;if(p.affiliates&&p.affiliates.length)store.affiliates=p.affiliates;if(p.advertisers)store.advertisers=p.advertisers}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+  function byId(id){return document.getElementById(id)}
+  function mountGame(g){var fr=byId("gameEmbedFrame");if(!fr)return;if(g.mode==="html"&&g.html){fr.removeAttribute("src");fr.srcdoc=g.html}else{fr.removeAttribute("srcdoc");fr.src=g.url||"about:blank"}var lb=byId("embedGameLabel");if(lb)lb.textContent=g.title+" (+"+Number(g.reward||.5).toFixed(2)+")";fr.setAttribute("data-reward",String(g.reward||.5))}
+  function render(){
+    var btns=byId("arcadeEmbedButtons");
+    if(btns)btns.innerHTML=store.games.map(function(g,i){return'<button type="button" class="btn btn-dark" data-action="play-embed-game" data-gidx="'+i+'">'+esc(g.title)+'</button>'}).join("");
+    var mg=byId("masterGameList");
+    if(mg)mg.innerHTML=store.games.map(function(g,i){return'<div class="subcard"><div class="card-head"><strong>'+esc(g.title)+'</strong><button type="button" class="btn btn-dark" data-action="del-master-game" data-gidx="'+i+'">Remove</button></div><div class="muted">'+esc(g.mode.toUpperCase())+' &bull; +'+Number(g.reward||.5).toFixed(2)+' AGRND</div></div>'}).join("");
+    var af=byId("affiliateCards");
+    if(af)af.innerHTML=store.affiliates.map(function(a){return'<div class="subcard"><div class="card-head"><strong>'+esc(a.brand)+'</strong><span class="score">'+esc(a.comm)+'</span></div><p class="muted" style="margin:4px 0;">'+esc(a.pitch)+'</p><a class="btn btn-gold" href="'+esc(a.url)+'" target="_blank" rel="noopener">Open Affiliate Link</a></div>'}).join("");
+    var aq=byId("advertiserQueue");
+    if(aq)aq.innerHTML=store.advertisers.length?store.advertisers.map(function(v){return'<div class="subcard"><strong>'+esc(v.company)+'</strong> <span class="muted">('+esc(v.email)+')</span><div class="muted">'+esc(v.comm)+' &bull; '+esc(v.url)+'</div><p style="font-size:12px;margin-top:4px;">'+esc(v.copy)+'</p></div>'}).join(""):'<span class="muted">No advertiser applications yet.</span>';
+  }
+  document.addEventListener("click",function(e){
+    var el=e.target;while(el&&el!==document){var a=el.getAttribute&&el.getAttribute("data-action");if(a){
+      if(a==="load-master-game"){var t=(byId("gLoadTitle")&&byId("gLoadTitle").value||"").trim(),m=(byId("gLoadMode")&&byId("gLoadMode").value)||"url",u=(byId("gLoadUrl")&&byId("gLoadUrl").value||"").trim(),h=(byId("gLoadHtml")&&byId("gLoadHtml").value||"").trim(),r=Number(byId("gLoadReward")&&byId("gLoadReward").value)||.5;if(!t)return;store.games.unshift({title:t,mode:m,url:u,html:h,reward:r});save();render();mountGame(store.games[0]);var st=byId("adminStatus");if(st)st.textContent="Game loaded into console.";return}
+      if(a==="play-embed-game"){var g=store.games[Number(el.getAttribute("data-gidx"))];if(g)mountGame(g);return}
+      if(a==="del-master-game"){store.games.splice(Number(el.getAttribute("data-gidx")),1);save();render();return}
+      if(a==="claim-embed-game"){var fr=byId("gameEmbedFrame"),rw=Number(fr&&fr.getAttribute("data-reward"))||.5,te=byId("todayEarned"),us=byId("userStatus");if(te){te.textContent=(Number(te.textContent||0)+rw).toFixed(2)}if(us)us.textContent="+"+rw.toFixed(2)+" AGRND arcade session claimed.";return}
+      if(a==="submit-advertiser"){var co=(byId("advCompany")&&byId("advCompany").value||"").trim(),em=(byId("advEmail")&&byId("advEmail").value||"").trim(),ur=(byId("advUrl")&&byId("advUrl").value||"").trim(),cm=(byId("advComm")&&byId("advComm").value||"").trim(),cp=(byId("advCopy")&&byId("advCopy").value||"").trim(),st2=byId("advStatus");if(!co||!em||!ur){if(st2)st2.textContent="Enter company, email, and URL.";return}store.advertisers.unshift({company:co,email:em,url:ur,comm:cm||"Partner",copy:cp});store.affiliates.unshift({brand:co,pitch:cp||"Sponsor campaign",url:ur,comm:cm||"Partner"});save();render();if(st2)st2.textContent="Submitted! Added to Admin queue & Affiliate hub.";return}
+    }el=el.parentNode}
+  });
+  render();mountGame(store.games[0]);
+})();
+                                                                                                                        </script>
 </body>
 </html>
 <section id="adminApp" class="hidden">
