@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdBot Button Check</title>
+  <style>
+    body { background:#08100c; color:#f0f9f4; font-family:system-ui,sans-serif; padding:16px; }
+    .hidden { display:none; }
+    button { padding:12px 16px; font-weight:700; border-radius:8px; border:0; cursor:pointer; margin-right:8px; }
+    .gold { background:#f59e0b; color:#111; }
+    .green { background:#198754; color:#fff; }
+    #log { margin-top:16px; padding:12px; background:#111d16; border:1px solid #253d30; border-radius:8px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div id="viewA">
+    <h2>Landing View</h2>
+    <button id="btnAdmin" class="gold" type="button">Open Admin Portal</button>
+    <button id="btnPing" class="green" type="button">Test Click</button>
+  </div>
+
+  <div id="viewB" class="hidden">
+    <h2>Admin Gate View</h2>
+    <button id="btnBack" class="gold" type="button">Back</button>
+  </div>
+
+  <div id="log">Waiting for tap...</div>
+
+  <script>
+    (function () {
+      var clicks = 0;
+      var log = document.getElementById("log");
+      var viewA = document.getElementById("viewA");
+      var viewB = document.getElementById("viewB");
+
+      function write(msg) {
+        log.textContent = "Clicks: " + clicks + " | " + msg;
+      }
+
+      document.getElementById("btnAdmin").addEventListener("click", function () {
+        clicks++;
+        viewA.classList.add("hidden");
+        viewB.classList.remove("hidden");
+        write("Switched to Admin Gate");
+      });
+
+      document.getElementById("btnBack").addEventListener("click", function () {
+        clicks++;
+        viewB.classList.add("hidden");
+        viewA.classList.remove("hidden");
+        write("Back to Landing");
+      });
+
+      document.getElementById("btnPing").addEventListener("click", function () {
+        clicks++;
+        write("Ping OK");
+      });
+
+      write("Script loaded");
+    })();
+  </script>
+</body>
+</html>
