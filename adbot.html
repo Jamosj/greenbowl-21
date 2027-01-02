@@ -638,5 +638,31 @@
   renderPartnerConsole();
 })();
 </script>
+<script>
+(function(){
+  var A=window.ADBOT;if(!A)return;
+  var META={
+    token:"AGRND",
+    standard:"ERC-1404 (Polygon Mainnet)",
+    chainId:"137",
+    decimals:18,
+    contract:"0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77",
+    owner:"0x2781e3890e9e1a81b1e49b68f403ed448bd406ee",
+    supplyNote:"Fixed supply (5,000,000 balance / 1B cap) • Allowlist required for transfers"
+  };
+  var html='<div class="subcard" id="agrndContractCard">'
+    +'<strong>AGRND On-Chain Spec (Polygon)</strong>'
+    +'<div class="muted" style="margin-top:4px;word-break:break-all;">'
+    +'Standard: '+META.standard+' (Chain '+META.chainId+', '+META.decimals+' dec)<br>'
+    +'Contract: <code>'+META.contract+'</code><br>'
+    +'Owner: <code>'+META.owner+'</code><br>'
+    +META.supplyNote
+    +'</div></div>';
+  var wTab=A.byId("utab-wallet");
+  if(wTab&&!A.byId("agrndContractCard"))wTab.insertAdjacentHTML("beforeend",html);
+  var ledgerTab=A.byId("atab-ledger");
+  if(ledgerTab&&!ledgerTab.querySelector("#agrndContractCard"))ledgerTab.insertAdjacentHTML("afterbegin",html);
+})();
+</script>
 </body>
 </html>
