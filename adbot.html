@@ -282,5 +282,75 @@
       A.load();window.__adbotReady=true;A.footer("ready");
     }catch(e){document.getElementById("debugLine").textContent="BOOT ERR: "+e.message}})();
   </script>
+<script>
+(function(){
+  var A=window.ADBOT;if(!A)return;
+  var PKEY="agrnd_v32_state",AKEY="agrnd_v32_adv";
+  var cfg={userCap:50,globalCap:30000,pingSec:240,minWithdraw:1000,kycVerified:true,paystackUrl:"https://paystack.com/pay/mesxent-advertiser"};
+  var advQueue=[];
+  try{advQueue=JSON.parse(localStorage.getItem(AKEY)||"[]")}catch(e){}
+  function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function loadMine(){try{var s=JSON.parse(localStorage.getItem(PKEY)||"null");if(s&&s.day===dayKey()){A.earnedToday=Number(s.earned||0);A.adsShared=Number(s.ads||0)}if(s&&s.cfg)cfg=Object.assign(cfg,s.cfg)}catch(e){}
+    var capEl=document.querySelector("#utab-mine .stats .stat:nth-child(2) strong");if(capEl)capEl.textContent=cfg.userCap+" AGRND";
+    A.setText("todayEarned",Number(A.earnedToday||0).toFixed(2));A.setText("adsShared",String(A.adsShared||0));
+  }
+  function saveMine(){try{localStorage.setItem(PKEY,JSON.stringify({day:dayKey(),earned:A.earnedToday||0,ads:A.adsShared||0,cfg:cfg}))}catch(e){}}
+  var origReward=A.reward;
+  A.reward=function(amt,act){
+    var n=Number(amt)||0;if(n<=0)return;
+    var cur=Number(A.earnedToday||0);
+    if(cur>=cfg.userCap){A.setText("userStatus","Daily "+cfg.userCap+" AGRND cap reached.");return}
+    A.earnedToday=Math.min(cfg.userCap,cur+n);
+    A.adsShared=(Number(A.adsShared||0)+(act==="adbot_ping"?1:0));
+    saveMine();
+    if(origReward)origReward.call(A,n,act);
+    A.setText("todayEarned",A.earnedToday.toFixed(2));
+  };
+  // Inject Withdrawal & Paystack Advertiser controls cleanly
+  var wTab=A.byId("utab-wallet");
+  if(wTab&&!A.byId("withdrawBox")){
+    var wb=document.createElement("div");wb.id="withdrawBox";wb.className="subcard";
+    wb.innerHTML='<strong>Monthly Withdrawal (1st–5th Only &bull; Min 1,000 AGRND)</strong><p class="muted" id="wdInfo" style="margin:4px 0 8px;"></p><input id="wdAmount" type="number" placeholder="Amount (min 1000)" /><button type="button" class="btn btn-gold btn-block" data-action="request-withdraw">Request Withdrawal</button><div class="status" id="wdStatus"></div>';
+    wTab.appendChild(wb);
+  }
+  var campTab=A.byId("atab-campaigns");
+  if(campTab&&!A.byId("govBox")){
+    var gb=document.createElement("div");gb.id="govBox";gb.className="subcard";
+    gb.innerHTML='<strong>Anti-Bot &amp; Cap Controls</strong><div class="grid-2" style="margin-top:8px;"><input id="cfgPingSec" type="number" placeholder="Ping interval sec (e.g. 240)" /><input id="cfgGlobalCap" type="number" placeholder="Global daily cap (30000)" /><input id="cfgUserCap" type="number" placeholder="User daily cap (50)" /><input id="cfgPaystack" type="text" placeholder="Paystack payment URL" /></div><button type="button" class="btn btn-green btn-block" data-action="save-gov">Save Anti-Bot &amp; Cap Rules</button><div class="subcard"><strong>Advertiser Screening Queue (Approve Before AdBot Pings)</strong><div id="screenQueue"></div></div>';
+    campTab.appendChild(gb);
+  }
+  function renderScreen(){var q=A.byId("screenQueue");if(!q)return;q.innerHTML=advQueue.length?advQueue.map(function(x,i){return'<div class="subcard"><div class="card-head"><strong>'+A.esc(x.company)+'</strong><span class="score '+(x.status==="approved"?"":"score-purple")+'">'+A.esc(x.status)+'</span></div><div class="muted">'+A.esc(x.role)+' &bull; Paystack Ref: '+A.esc(x.ref||'pending')+' &bull; '+A.esc(x.url)+'</div><div class="row" style="margin-top:6px;"><button type="button" class="btn btn-green" data-action="approve-adv" data-idx="'+i+'">Approve &amp; Queue</button><button type="button" class="btn btn-dark" data-action="reject-adv" data-idx="'+i+'">Reject</button></div></div>'}).join(""):'<span class="muted">No screened advertisers yet.</span>'}
+  function refreshWdInfo(){var day=new Date().getDate(),open=(day>=1&&day<=5);var el=A.byId("wdInfo");if(el)el.textContent="Window: "+(open?"OPEN (Day "+day+")":"CLOSED (Opens 1st–5th)")+" | KYC: "+(cfg.kycVerified?"Verified":"Pending")+" | Min: "+cfg.minWithdraw+" AGRND"}
+  document.addEventListener("click",function(e){
+    var el=e.target;while(el&&el!==document){var a=el.getAttribute&&el.getAttribute("data-action");
+      if(a==="submit-advertiser"){
+        var co=A.getVal("advCompany").trim(),em=A.getVal("advEmail").trim(),ur=A.getVal("advUrl").trim(),cm=A.getVal("advComm").trim(),cp=A.getVal("advCopy").trim();
+        if(!co||!em||!ur)return;
+        var ref="PSK-"+Date.now().toString().slice(-6);
+        advQueue.unshift({company:co,email:em,url:ur,role:cm||"Advertiser",copy:cp,ref:ref,status:"pending_review"});
+        localStorage.setItem(AKEY,JSON.stringify(advQueue));
+        A.setText("advStatus","Account created (Ref "+ref+"). Complete Paystack checkout ("+cfg.paystackUrl+"). Email verification & Admin screening required before AdBot pings.");
+        renderScreen();e.stopImmediatePropagation();return;
+      }
+      if(a==="approve-adv"){var idx=Number(el.getAttribute("data-idx"));if(advQueue[idx]){var item=advQueue[idx];item.status="approved";localStorage.setItem(AKEY,JSON.stringify(advQueue));A.adsList.unshift({brand:item.company,title:item.copy||item.url,target_link:item.url});renderScreen();A.setText("adminStatus","Approved & queued for AdBot.")}return}
+      if(a==="reject-adv"){var ridx=Number(el.getAttribute("data-idx"));if(advQueue[ridx]){advQueue[ridx].status="rejected";localStorage.setItem(AKEY,JSON.stringify(advQueue));renderScreen()}return}
+      if(a==="save-gov"){cfg.pingSec=Math.max(120,Number(A.getVal("cfgPingSec"))||240);cfg.globalCap=Number(A.getVal("cfgGlobalCap"))||30000;cfg.userCap=Number(A.getVal("cfgUserCap"))||50;cfg.paystackUrl=A.getVal("cfgPaystack").trim()||cfg.paystackUrl;saveMine();loadMine();A.setText("adminStatus","Saved: "+cfg.pingSec+"s anti-bot interval, "+cfg.userCap+"/day user cap, "+cfg.globalCap+"/day global cap.")}
+      if(a==="request-withdraw"){var d=new Date().getDate(),amt=Number(A.getVal("wdAmount"))||0;refreshWdInfo();if(d<1||d>5){A.setText("wdStatus","Withdrawals are only open from the 1st to 5th.");return}if(!cfg.kycVerified){A.setText("wdStatus","Complete KYC verification first.");return}if(amt<cfg.minWithdraw){A.setText("wdStatus","Minimum withdrawal is "+cfg.minWithdraw+" AGRND.");return}if(amt>(A.earnedToday||0)){A.setText("wdStatus","Insufficient mined balance.");return}A.earnedToday-=amt;saveMine();A.setText("todayEarned",A.earnedToday.toFixed(2));A.setText("wdStatus","Withdrawal request logged for "+amt+" AGRND.")}
+      if(a==="refresh-niches"){
+        var trends=[
+          {title:"AI Resume & LinkedIn Kits",category:"AI & Productivity",audience:"Job earners",demand_score:97,avg_price:"₦4k–₦15k"},
+          {title:"Debt-Free Salary Planners",category:"Personal Finance",audience:"Young workers",demand_score:95,avg_price:"₦3k–₦10k"},
+          {title:"High-Protein Budget Meal Guides",category:"Health & Food",audience:"Students & staff",demand_score:93,avg_price:"₦2.5k–₦8k"}
+        ];
+        A.niches=trends.concat(A.niches||[]);
+        var ng=A.byId("nicheGrid");if(ng)ng.innerHTML=A.niches.slice(0,8).map(function(n,i){return'<div class="subcard"><div class="card-head"><strong>'+A.esc(n.title)+'</strong><button type="button" class="btn btn-gold" data-action="use-niche-ebook" data-nidx="'+i+'">Send to eBook</button></div><div class="muted">'+A.esc(n.category)+' &bull; '+A.esc(n.avg_price)+'</div></div>'}).join("");
+        e.stopImmediatePropagation();return;
+      }
+      if(a==="use-niche-ebook"){var n=A.niches[Number(el.getAttribute("data-nidx"))];if(n){A.setVal("ebookTopic",n.title);A.setVal("ebookAudience",n.audience);A.setVal("ebookPrice",n.avg_price);var tb=document.querySelector('.tab-btn[data-panel="atab-ebook"]');if(tb)tb.click()}}
+    el=el.parentNode}
+  });
+  loadMine();refreshWdInfo();renderScreen();
+})();
+</script>
 </body>
 </html>
