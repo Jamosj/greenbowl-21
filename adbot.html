@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AGRND Network &amp; Mesxent AdBot OS</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg:#08100c; --surface:#111d16; --card:#17281f; --ink:#f0f9f4;
@@ -17,13 +16,13 @@
     .topbar { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:16px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .topbar h1 { font-size:20px; }
     .topbar small { color:#ccebd9; display:block; font-size:12px; }
-    .hero { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:18px; padding:22px; text-align:center; position:relative; }
+    .hero { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:18px; padding:20px; text-align:center; }
     .badge { display:inline-block; background:var(--gold); color:#111; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; margin-bottom:8px; text-transform:uppercase; }
-    .hero h1 { font-size:24px; line-height:1.25; }
+    .hero h1 { font-size:23px; line-height:1.25; }
     .hero p { color:#d2ebd9; font-size:14px; margin-top:8px; max-width:700px; margin-inline:auto; }
     .offer-box { background:rgba(245,158,11,0.12); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-top:14px; font-size:13px; color:#fef3c7; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
     .card, .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; gap:10px; }
     .panel h2 { font-size:16px; color:var(--gold); border-left:3px solid var(--green); padding-left:8px; }
     .subcard { background:#0d1912; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
@@ -35,7 +34,7 @@
     .tab-btn.active { background:var(--gold); color:#111; border-color:var(--gold); }
     input, textarea, select { width:100%; background:#0b140f; color:var(--ink); border:1px solid var(--border); border-radius:9px; padding:10px; font-size:13px; }
     textarea { min-height:78px; resize:vertical; }
-    .btn { border:none; border-radius:9px; padding:10px 14px; font-weight:800; font-size:12px; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; }
+    .btn { border:none; border-radius:9px; padding:11px 14px; font-weight:800; font-size:12px; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; }
     .btn-gold { background:var(--gold); color:#111; }
     .btn-green { background:var(--green); color:#fff; }
     .btn-blue { background:var(--blue); color:#fff; }
@@ -50,17 +49,35 @@
     .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .status { font-size:12px; color:#7dd3fc; min-height:18px; }
     .hidden { display:none !important; }
-    .admin-btn-corner { background:rgba(255,255,255,0.14); border:1px solid var(--border); color:#e2e8f0; margin-bottom:10px; }
     .login-box { max-width:420px; margin:20px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:12px; }
   </style>
+  <script>
+    /* Screen & tab switching — zero external dependencies, always works */
+    function showSection(id) {
+      var secs = ["publicLanding", "adminGate", "userApp", "adminApp"];
+      for (var i = 0; i < secs.length; i++) {
+        var el = document.getElementById(secs[i]);
+        if (el) el.classList.toggle("hidden", secs[i] !== id);
+      }
+    }
+    function switchTab(prefix, btnClass, activeId, btn) {
+      var btns = document.querySelectorAll("." + btnClass);
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+      if (btn) btn.classList.add("active");
+      var panels = document.querySelectorAll("." + prefix + "-panel");
+      for (var j = 0; j < panels.length; j++) {
+        panels[j].classList.toggle("hidden", panels[j].id !== activeId);
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="wrap">
-    <!-- 1. PUBLIC END-USER LANDING + GODFATHER OFFER -->
+    <!-- 1. PUBLIC END-USER LANDING -->
     <div id="publicLanding">
       <div class="hero">
-        <div style="text-align:right;">
-          <button type="button" class="btn admin-btn-corner" id="openAdminGateBtn" onclick="window.__showSec('adminGate')">Open Admin Portal</button>
+        <div style="text-align:right;margin-bottom:8px;">
+          <button type="button" class="btn btn-dark" onclick="showSection('adminGate')">Open Admin Portal</button>
         </div>
         <span class="badge">Phase 1 &bull; 5,000,000 AGRND Early Supply</span>
         <h1>The World's First Agro-Revenue Node (AGRND)</h1>
@@ -75,7 +92,7 @@
           <h3>Create Account (Email Verification)</h3>
           <input id="signupEmail" type="email" placeholder="Your Email Address" />
           <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" />
-          <button type="button" class="btn btn-gold" id="signupBtn" onclick="window.__signup()">Sign Up &amp; Verify Email</button>
+          <button type="button" class="btn btn-gold" onclick="doSignup()">Sign Up &amp; Verify Email</button>
           <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
         </div>
 
@@ -83,7 +100,7 @@
           <h3>Pioneer Login</h3>
           <input id="loginEmail" type="email" placeholder="Verified Email Address" />
           <input id="loginPass" type="password" placeholder="Your Password" />
-          <button type="button" class="btn btn-green" id="loginBtn" onclick="window.__userLogin()">Login to My AGRND Node</button>
+          <button type="button" class="btn btn-green" onclick="doUserLogin()">Login to My AGRND Node</button>
           <div class="status" id="authStatus"></div>
         </div>
       </div>
@@ -95,8 +112,8 @@
       <p class="muted">Authorized Mesxent Global Ventures administrators only.</p>
       <input id="gateEmail" type="email" placeholder="Admin email" />
       <input id="gatePass" type="password" placeholder="Password" />
-      <button type="button" class="btn btn-green" id="gateLoginBtn" onclick="window.__adminLogin()">Sign In to Command Center</button>
-      <button type="button" class="btn btn-dark" id="backToPublicBtn" onclick="window.__showSec('publicLanding')">&larr; Back to Pioneer Page</button>
+      <button type="button" class="btn btn-green" onclick="doAdminLogin()">Sign In to Command Center</button>
+      <button type="button" class="btn btn-dark" onclick="showSection('publicLanding')">&larr; Back to Pioneer Page</button>
       <div class="status" id="gateStatus"></div>
     </div>
 
@@ -109,30 +126,30 @@
         </div>
         <div class="row">
           <a class="btn btn-dark" href="index.html">GreenBowl Storefront</a>
-          <button type="button" class="btn btn-dark" id="userLogoutBtn" onclick="window.__logout()">Logout</button>
+          <button type="button" class="btn btn-dark" onclick="doLogout()">Logout</button>
         </div>
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn user-tab active" data-utab="mine">1. Mine &amp; AdBot Node</button>
-        <button type="button" class="tab-btn user-tab" data-utab="forum">2. Social Forum (+AGRND)</button>
-        <button type="button" class="tab-btn user-tab" data-utab="arcade">3. Arcade Games</button>
-        <button type="button" class="tab-btn user-tab" data-utab="wallet">4. Wallet &amp; Community</button>
+        <button type="button" class="tab-btn user-tab active" onclick="switchTab('utab','user-tab','utab-mine',this)">1. Mine &amp; AdBot Node</button>
+        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-forum',this)">2. Social Forum (+AGRND)</button>
+        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-arcade',this)">3. Arcade Games</button>
+        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-wallet',this)">4. Wallet &amp; Community</button>
       </div>
       <div class="status" id="userStatus"></div>
 
-      <div id="utab-mine" class="card">
+      <div id="utab-mine" class="card utab-panel">
         <div class="stats">
           <div class="stat"><small>Today's Mined</small><strong id="todayEarned">0.00</strong></div>
-          <div class="stat"><small>Daily Device Cap</small><strong id="capShow">10 AGRND</strong></div>
+          <div class="stat"><small>Daily Device Cap</small><strong>10 AGRND</strong></div>
           <div class="stat"><small>Ads Distributed</small><strong id="adsShared">0</strong></div>
           <div class="stat"><small>Node Status</small><strong id="nodeStatus" style="color:#4ade80;">Ready</strong></div>
         </div>
-        <button type="button" class="btn btn-purple" id="toggleMineBtn">Activate Device AdBot &amp; Start Mining</button>
-        <div class="ad-box" id="adSlot"><strong>Live Network Ad Expression</strong><p class="muted">Loading live campaigns...</p></div>
+        <button type="button" class="btn btn-purple" id="toggleMineBtn" onclick="toggleMining()">Activate Device AdBot &amp; Start Mining</button>
+        <div class="ad-box" id="adSlot"><strong>Live Network Ad Expression</strong><p class="muted">Tap Activate to start distributing campaigns.</p></div>
       </div>
 
-      <div id="utab-forum" class="card hidden">
+      <div id="utab-forum" class="card utab-panel hidden">
         <h3>Agribusiness &amp; Opportunity Forum</h3>
         <select id="postCat">
           <option value="Agribusiness">Agribusiness &amp; Farming</option>
@@ -141,23 +158,167 @@
           <option value="Web3 & AGRND">Web3, Pi &amp; AGRND Network</option>
         </select>
         <textarea id="postContent" placeholder="Write something valuable for the community..."></textarea>
-        <button type="button" class="btn btn-gold" id="submitPostBtn">Publish Post (+1.0 AGRND)</button>
+        <button type="button" class="btn btn-gold" onclick="submitPost()">Publish Post (+1.0 AGRND)</button>
         <div id="forumFeed" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
-      <div id="utab-arcade" class="card hidden">
+      <div id="utab-arcade" class="card utab-panel hidden">
         <h3>AGRND Play-to-Mint Arcade Hub</h3>
         <div class="subcard">
           <strong>Agro Harvest Clicker (Quick Session)</strong>
           <span class="muted">Tap to harvest crops and log a verified proof-of-play session (+1.0 AGRND).</span>
-          <button type="button" class="btn btn-green" id="playTapBtn" style="max-width:240px;">Tap Harvest (<span id="tapScore">0</span>/10)</button>
+          <button type="button" class="btn btn-green" onclick="playTap()" style="max-width:240px;">Tap Harvest (<span id="tapScore">0</span>/10)</button>
         </div>
       </div>
 
-      <div id="utab-wallet" class="card hidden">
+      <div id="utab-wallet" class="card utab-panel hidden">
         <h3>Bind Polygon Wallet &amp; Community Channels</h3>
         <input id="walletInput" type="text" placeholder="Your Polygon Wallet Address (0x...)" />
-        <button type="button" class="btn btn-green" id="saveWalletBtn" style="max-width:240px;">Save Wallet Address</button>
+        <button type="button" class="btn btn-green" onclick="saveWallet()" style="max-width:240px;">Save Wallet Address</button>
         <div class="row">
           <a class="btn btn-gold" href="https://polygonscan.com/address/0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77" target="_blank" rel="noopener">View AGRND Contract</a>
           <a class="btn btn-dark" href="https://www.mesxentventureglobal.com.ng" target="_blank" rel="noopener">Mesxent Official Site</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ADMIN COMMAND CENTER -->
+    <div id="adminApp" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="topbar">
+        <div>
+          <h1>Mesxent AdBot OS &amp; AGRND Admin</h1>
+          <small id="adminEmailLabel">Admin</small>
+        </div>
+        <div class="row">
+          <a class="btn btn-gold" href="admin.html">GreenBowl Admin</a>
+          <button type="button" class="btn btn-purple" onclick="showSection('userApp')">View User Dashboard</button>
+          <a class="btn btn-dark" href="index.html">Storefront</a>
+          <button type="button" class="btn btn-dark" onclick="doLogout()">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn admin-tab active" onclick="switchTab('atab','admin-tab','atab-radar',this)">1. Global Niche Radar</button>
+        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-ebook',this)">2. eBook Builder</button>
+        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-campaigns',this)">3. Affiliate &amp; AdBot</button>
+        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-vestascan',this)">4. VestaScan Ledger</button>
+      </div>
+      <div class="status" id="adminStatus"></div>
+
+      <div id="atab-radar" class="panel atab-panel">
+        <h2>High-Demand Global Niches</h2>
+        <div class="row">
+          <button type="button" class="btn btn-gold" onclick="loadAdminData()">Refresh Niches</button>
+          <select id="nicheFilter" onchange="renderAdminData()" style="max-width:220px;">
+            <option value="All">All Categories</option>
+            <option value="Job Earners & Career">Job Earners &amp; Career</option>
+            <option value="Personal Finance">Personal Finance</option>
+            <option value="Health & Food">Health &amp; Food</option>
+            <option value="AI & Productivity">AI &amp; Productivity</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+          </select>
+        </div>
+        <div class="grid" id="nicheGrid"></div>
+        <h2>Add Custom Niche</h2>
+        <div class="grid">
+          <input id="newNicheTitle" type="text" placeholder="Niche title" />
+          <select id="newNicheCat">
+            <option value="Job Earners & Career">Job Earners &amp; Career</option>
+            <option value="Personal Finance">Personal Finance</option>
+            <option value="Health & Food">Health &amp; Food</option>
+            <option value="AI & Productivity">AI &amp; Productivity</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+          </select>
+          <input id="newNicheAudience" type="text" placeholder="Who buys?" />
+          <input id="newNichePrice" type="text" placeholder="Price point" />
+        </div>
+        <button type="button" class="btn btn-green" onclick="saveNiche()" style="max-width:180px;">Save Niche</button>
+      </div>
+
+      <div id="atab-ebook" class="panel atab-panel hidden">
+        <h2>eBook &amp; Digital Product Blueprint Generator</h2>
+        <div class="grid">
+          <input id="ebookTopic" type="text" placeholder="Topic" />
+          <input id="ebookAudience" type="text" placeholder="Target buyer" />
+          <input id="ebookPrice" type="text" placeholder="Target price" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-gold" onclick="genOutline()">Generate Blueprint</button>
+          <button type="button" class="btn btn-blue" onclick="copyOutline()">Copy Blueprint</button>
+        </div>
+        <div class="outline-box" id="outlineOutput">Click "Generate Blueprint" to create a 20-page outline.</div>
+      </div>
+
+      <div id="atab-campaigns" class="panel atab-panel hidden">
+        <h2>Publish Campaigns Live to All User Devices</h2>
+        <div class="grid">
+          <select id="campBrand">
+            <option value="GreenBowl 21">GreenBowl 21</option>
+            <option value="Mesxent Global Ventures">Mesxent Global Ventures</option>
+            <option value="Selar Affiliate / eBooks">Selar Affiliate / eBooks</option>
+          </select>
+          <input id="campTitle" type="text" placeholder="Campaign headline" />
+          <input id="campNiche" type="text" placeholder="Niche" />
+          <input id="campLink" type="text" placeholder="Target URL" />
+        </div>
+        <textarea id="campCopy" placeholder="Ad copy..."></textarea>
+        <button type="button" class="btn btn-green" onclick="saveCampaign()" style="max-width:250px;">Publish Live to User Nodes</button>
+        <div class="grid" id="campaignGrid"></div>
+      </div>
+
+      <div id="atab-vestascan" class="panel atab-panel hidden">
+        <h2>VestaScan Proof-of-Expression &amp; Mint Batch Ledger</h2>
+        <div class="stats">
+          <div class="stat"><small>Hard Cap</small><strong>1,000,000,000</strong></div>
+          <div class="stat"><small>Phase 1 Supply</small><strong>5,000,000</strong></div>
+          <div class="stat"><small>Pending Pings</small><strong id="pendingPings">0</strong></div>
+          <div class="stat"><small>Minted Pings</small><strong id="mintedPings">0</strong></div>
+        </div>
+        <div class="grid">
+          <input id="txUrlInput" type="text" placeholder="Paste PolygonScan / VestaScan TX URL" />
+          <button type="button" class="btn btn-green" onclick="confirmBatch()">Mark Pending as Minted</button>
+        </div>
+        <div class="grid" id="pingGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase CDN loaded last so UI buttons ALWAYS work even if CDN is slow -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    var SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+    var sb = null;
+    var currentUser = null;
+    var adsList = [{ brand:"GreenBowl 21", title:"Fresh Healthy Bowls & Drinks", target_link:"index.html" }];
+    var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
+    var niches = [
+      { title:"AI Workflow Playbooks", category:"AI & Productivity", audience:"9-to-5 staff, freelancers", demand_score:96, avg_price:"₦5,000 – ₦25,000" },
+      { title:"Salary Budget Systems", category:"Personal Finance", audience:"Job earners, gig workers", demand_score:94, avg_price:"₦3,000 – ₦12,000" }
+    ], campaigns = [], pings = [];
+
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function getSb(statusId) {
+      if (!sb) {
+        try {
+          if (window.supabase && window.supabase.createClient) {
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+        } catch (e) {}
+      }
+      if (!sb && statusId) document.getElementById(statusId).textContent = "Supabase library is still loading—check your internet and try again.";
+      return sb;
+    }
+
+    function doSignup() {
+      var c = getSb("authStatus"); if (!c) return;
+      var e = document.getElementById("signupEmail").value.trim(), p = document.getElementById("signupPass").value;
+      document.getElementById("authStatus").textContent = "Creating account...";
+      c.auth.signUp({ email:e, password:p }).then(function (r) {
+        document.getElementById("authStatus").textContent = r.error ? r.error.message : "Verification email sent! Check your inbox then login.";
+      });
+    }
+    function doUserLogin() {
+      var c = getSb("authStatus"); if (!c) return;
+      var e = document.getElementById("loginEmail").value.trim(), p = document.getElementById("loginPass").value;
+      document.getElementById
