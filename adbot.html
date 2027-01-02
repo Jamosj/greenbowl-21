@@ -65,7 +65,7 @@
     .status { font-size:13px; color:#7dd3fc; min-height:22px; font-weight:600; word-break:break-word; margin-top:6px; }
     .login-box { width:100%; max-width:460px; margin:20px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; }
     .login-box h2 { color:var(--gold); font-size:19px; margin-bottom:6px; }
-    .footer-note { margin-top:14px; padding:10px 12px; border-radius:10px; background:#0b140f; border:1px solid var(--border); color:#95b3a2; font-size:12px; text-align:center; }
+    .footer-note { margin-top:14px; padding:10px 12px; border-radius:10px; background:#0b140f; border:1px solid var(--border); color:#95b3a2; font-size:12px; text-align:center; word-break:break-word; }
   </style>
 </head>
 <body>
@@ -74,7 +74,7 @@
     <div id="publicLanding">
       <div class="hero">
         <div class="row" style="justify-content:flex-end;margin-bottom:8px;">
-          <button type="button" class="btn btn-gold" id="openAdminBtn" onclick="openAdminPortal()">Open Admin Portal</button>
+          <button type="button" class="btn btn-gold" data-action="open-admin">Open Admin Portal</button>
         </div>
         <span class="badge">Phase 1 &bull; 5,000,000 AGRND Early Supply</span>
         <h1>The World's First Agro-Revenue Node (AGRND)</h1>
@@ -89,7 +89,7 @@
           <h3>Create Account (Email Verification)</h3>
           <input id="signupEmail" type="email" placeholder="Your Email Address" autocomplete="email" />
           <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" autocomplete="new-password" />
-          <button type="button" class="btn btn-gold btn-block" onclick="doSignup()">Sign Up &amp; Verify Email</button>
+          <button type="button" class="btn btn-gold btn-block" data-action="signup">Sign Up &amp; Verify Email</button>
           <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
           <div class="status" id="signupStatus"></div>
         </div>
@@ -98,7 +98,7 @@
           <h3>Pioneer Login</h3>
           <input id="loginEmail" type="email" placeholder="Verified Email Address" autocomplete="username" />
           <input id="loginPass" type="password" placeholder="Your Password" autocomplete="current-password" />
-          <button type="button" class="btn btn-green btn-block" onclick="doUserLogin()">Login to My AGRND Node</button>
+          <button type="button" class="btn btn-green btn-block" data-action="user-login">Login to My AGRND Node</button>
           <div class="status" id="authStatus"></div>
         </div>
       </div>
@@ -107,10 +107,10 @@
         <h3>Join Today's Mining Session</h3>
         <input id="quickHandle" type="text" placeholder="Your Name, @handle or Email" />
         <input id="quickWallet" type="text" placeholder="Polygon Wallet Address (optional for future claim)" />
-        <button type="button" class="btn btn-purple btn-block" onclick="joinQuickSession()">Activate My Device Node</button>
+        <button type="button" class="btn btn-purple btn-block" data-action="quick-join">Activate My Device Node</button>
         <div class="row" style="justify-content:space-between;margin-top:6px;">
-          <span class="muted" id="diagLine">Ready — Build v18</span>
-          <button type="button" class="btn btn-dark" onclick="pingSupabase()">Test Auth Connection</button>
+          <span class="muted" id="diagLine">Waiting for JS... (Build v19)</span>
+          <button type="button" class="btn btn-dark" data-action="ping-auth">Test Auth Connection</button>
         </div>
       </div>
     </div>
@@ -121,8 +121,8 @@
       <p class="muted" style="margin-bottom:10px;">Authorized Mesxent Global Ventures administrators only.</p>
       <input id="gateEmail" type="email" placeholder="Admin email" autocomplete="username" />
       <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" />
-      <button type="button" class="btn btn-green btn-block" onclick="doAdminLogin()">Sign In to Command Center</button>
-      <button type="button" class="btn btn-dark btn-block" onclick="openView('publicLanding')">&larr; Back to Pioneer Page</button>
+      <button type="button" class="btn btn-green btn-block" data-action="admin-login">Sign In to Command Center</button>
+      <button type="button" class="btn btn-dark btn-block" data-action="back-public">&larr; Back to Pioneer Page</button>
       <div class="status" id="gateStatus"></div>
     </div>
 
@@ -134,17 +134,17 @@
           <small id="userBadge">Verified Pioneer</small>
         </div>
         <div class="row">
-          <button type="button" class="btn btn-gold" onclick="openAdminPortal()">Admin Portal</button>
+          <button type="button" class="btn btn-gold" data-action="open-admin">Admin Portal</button>
           <a class="btn btn-dark" href="index.html">GreenBowl Storefront</a>
-          <button type="button" class="btn btn-dark" onclick="doLogout()">Logout</button>
+          <button type="button" class="btn btn-dark" data-action="logout">Logout</button>
         </div>
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn user-tab active" onclick="switchTab('utab','user-tab','utab-mine',this)">1. Mine &amp; AdBot Node</button>
-        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-forum',this)">2. Social Forum (+AGRND)</button>
-        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-arcade',this)">3. Arcade Games</button>
-        <button type="button" class="tab-btn user-tab" onclick="switchTab('utab','user-tab','utab-wallet',this)">4. Wallet &amp; Community</button>
+        <button type="button" class="tab-btn user-tab active" data-tab-group="user" data-tab="utab-mine">1. Mine &amp; AdBot Node</button>
+        <button type="button" class="tab-btn user-tab" data-tab-group="user" data-tab="utab-forum">2. Social Forum (+AGRND)</button>
+        <button type="button" class="tab-btn user-tab" data-tab-group="user" data-tab="utab-arcade">3. Arcade Games</button>
+        <button type="button" class="tab-btn user-tab" data-tab-group="user" data-tab="utab-wallet">4. Wallet &amp; Community</button>
       </div>
       <div class="status" id="userStatus"></div>
 
@@ -155,7 +155,7 @@
           <div class="stat"><small>Ads Distributed</small><strong id="adsShared">0</strong></div>
           <div class="stat"><small>Node Status</small><strong id="nodeStatus" style="color:#4ade80;">Ready</strong></div>
         </div>
-        <button type="button" class="btn btn-purple btn-block" id="toggleMineBtn" onclick="toggleMining()">Activate Device AdBot &amp; Start Mining</button>
+        <button type="button" class="btn btn-purple btn-block" id="toggleMineBtn" data-action="toggle-mine">Activate Device AdBot &amp; Start Mining</button>
         <div class="ad-box" id="adSlot">
           <strong>GreenBowl 21</strong>
           <p style="margin:6px 0;font-size:13px;">Fresh Healthy Bowls &amp; Campus Drinks — Order Now</p>
@@ -172,7 +172,7 @@
           <option value="Web3 & AGRND">Web3, Pi &amp; AGRND Network</option>
         </select>
         <textarea id="postContent" placeholder="Write something valuable for the community..."></textarea>
-        <button type="button" class="btn btn-gold btn-block" onclick="submitPost()">Publish Post (+1.0 AGRND)</button>
+        <button type="button" class="btn btn-gold btn-block" data-action="submit-post">Publish Post (+1.0 AGRND)</button>
         <div id="forumFeed"></div>
       </div>
 
@@ -181,14 +181,14 @@
         <div class="subcard">
           <strong>Agro Harvest Clicker (Quick Session)</strong>
           <p class="muted" style="margin:4px 0 8px;">Tap to harvest crops and log a verified proof-of-play session (+1.0 AGRND).</p>
-          <button type="button" class="btn btn-green" onclick="playTap()">Tap Harvest (<span id="tapScore">0</span>/10)</button>
+          <button type="button" class="btn btn-green" data-action="play-tap">Tap Harvest (<span id="tapScore">0</span>/10)</button>
         </div>
       </div>
 
       <div id="utab-wallet" class="card utab-panel" style="display:none;">
         <h3>Bind Polygon Wallet &amp; Community Channels</h3>
         <input id="walletInput" type="text" placeholder="Your Polygon Wallet Address (0x...)" />
-        <button type="button" class="btn btn-green btn-block" onclick="saveWallet()">Save Wallet Address</button>
+        <button type="button" class="btn btn-green btn-block" data-action="save-wallet">Save Wallet Address</button>
         <div class="row">
           <a class="btn btn-gold" href="https://polygonscan.com/address/0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77" target="_blank" rel="noopener">View AGRND Contract</a>
           <a class="btn btn-dark" href="https://www.mesxentventureglobal.com.ng" target="_blank" rel="noopener">Mesxent Official Site</a>
@@ -206,24 +206,24 @@
         <div class="row">
           <span class="badge" style="background:var(--purple);color:#fff;margin:0;">Radar Ready</span>
           <a class="btn btn-dark" href="index.html">Storefront</a>
-          <button type="button" class="btn btn-gold" onclick="openView('userApp')">Admin / User View</button>
-          <button type="button" class="btn btn-dark" onclick="doLogout()">Sign Out</button>
+          <button type="button" class="btn btn-gold" data-action="open-user">Admin / User View</button>
+          <button type="button" class="btn btn-dark" data-action="logout">Sign Out</button>
         </div>
       </div>
 
       <div class="tabs">
-        <button type="button" class="tab-btn admin-tab active" onclick="switchTab('atab','admin-tab','atab-radar',this)">1. Global Niche Radar</button>
-        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-ebook',this)">2. eBook Builder</button>
-        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-campaigns',this)">3. Affiliate &amp; AdBot</button>
-        <button type="button" class="tab-btn admin-tab" onclick="switchTab('atab','admin-tab','atab-vestascan',this)">4. VestaScan Ledger</button>
+        <button type="button" class="tab-btn admin-tab active" data-tab-group="admin" data-tab="atab-radar">1. Global Niche Radar</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-ebook">2. eBook Builder</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-campaigns">3. Affiliate &amp; AdBot</button>
+        <button type="button" class="tab-btn admin-tab" data-tab-group="admin" data-tab="atab-vestascan">4. VestaScan Ledger</button>
       </div>
       <div class="status" id="adminStatus"></div>
 
       <div id="atab-radar" class="panel atab-panel">
         <h2>High-Demand Global Niches (65% Job Earners &amp; Everyday Buyers)</h2>
         <div class="row" style="margin-bottom:10px;">
-          <button type="button" class="btn btn-gold" onclick="loadAdminData()">Scan &amp; Refresh Niches</button>
-          <select id="nicheFilter" onchange="renderAdminData()" style="max-width:240px;margin-bottom:0;">
+          <button type="button" class="btn btn-gold" data-action="load-admin">Scan &amp; Refresh Niches</button>
+          <select id="nicheFilter" style="max-width:240px;margin-bottom:0;">
             <option value="All">All Categories</option>
             <option value="Job Earners & Career">Job Earners &amp; Career</option>
             <option value="Personal Finance">Personal Finance</option>
@@ -244,7 +244,7 @@
         </select>
         <input id="newNicheAudience" type="text" placeholder="Who buys? (e.g. 9-to-5 staff, nurses)" />
         <input id="newNichePrice" type="text" placeholder="Price point (e.g. ₦3,500 – ₦10,000)" />
-        <button type="button" class="btn btn-green" onclick="saveNiche()">Save Niche to Supabase</button>
+        <button type="button" class="btn btn-green" data-action="save-niche">Save Niche to Supabase</button>
       </div>
 
       <div id="atab-ebook" class="panel atab-panel" style="display:none;">
@@ -253,8 +253,8 @@
         <input id="ebookAudience" type="text" placeholder="Target buyer" />
         <input id="ebookPrice" type="text" placeholder="Target price" />
         <div class="row">
-          <button type="button" class="btn btn-gold" onclick="genOutline()">Generate Blueprint</button>
-          <button type="button" class="btn btn-blue" onclick="copyOutline()">Copy Blueprint</button>
+          <button type="button" class="btn btn-gold" data-action="gen-outline">Generate Blueprint</button>
+          <button type="button" class="btn btn-blue" data-action="copy-outline">Copy Blueprint</button>
         </div>
         <div class="outline-box" id="outlineOutput">Click "Generate Blueprint" to create a 20-page outline.</div>
       </div>
@@ -270,7 +270,7 @@
         <input id="campNiche" type="text" placeholder="Niche" />
         <input id="campLink" type="text" placeholder="Target URL" />
         <textarea id="campCopy" placeholder="Ad copy..."></textarea>
-        <button type="button" class="btn btn-green btn-block" onclick="saveCampaign()">Publish Live to User Nodes</button>
+        <button type="button" class="btn btn-green btn-block" data-action="save-campaign">Publish Live to User Nodes</button>
         <div id="campaignGrid"></div>
       </div>
 
@@ -283,25 +283,27 @@
           <div class="stat"><small>Minted Pings</small><strong id="mintedPings">0</strong></div>
         </div>
         <input id="txUrlInput" type="text" placeholder="Paste PolygonScan / VestaScan TX URL" />
-        <button type="button" class="btn btn-green btn-block" onclick="confirmBatch()">Mark Pending as Minted</button>
+        <button type="button" class="btn btn-green btn-block" data-action="confirm-batch">Mark Pending as Minted</button>
         <div id="pingGrid"></div>
       </div>
     </div>
 
-    <div class="footer-note" id="debugLine">Mesxent AdBot OS &bull; Supabase &bull; VestaScan Hybrid Architecture &bull; GreenBowl 21 Storefront</div>
+    <div class="footer-note" id="debugLine">Build v19 &bull; Initializing...</div>
   </div>
 
   <script>
-    var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
-    var SB_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
-    var accessToken = "", currentUser = null, activeView = "publicLanding";
-    var adsList = [{ brand: "GreenBowl 21", title: "Fresh Healthy Bowls & Campus Drinks — Order Now", target_link: "index.html" }];
-    var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
-    var niches = [
-      { title: "AI Workflow Playbooks", category: "AI & Productivity", audience: "9-to-5 staff, freelancers", demand_score: 96, avg_price: "₦5,000 – ₦25,000" },
-      { title: "Salary Budget Systems", category: "Personal Finance", audience: "Job earners, gig workers", demand_score: 94, avg_price: "₦3,000 – ₦12,000" }
-    ];
-    var campaigns = [], pings = [];
+    (function () {
+      var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
+      var SB_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+      var accessToken = "", currentUser = null, activeView = "publicLanding", clickCount = 0;
+      var adsList = [{ brand: "GreenBowl 21", title: "Fresh Healthy Bowls & Campus Drinks — Order Now", target_link: "index.html" }];
+      var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
+      var niches = [
+        { title: "AI Workflow Playbooks", category: "AI & Productivity", audience: "9-to-5 staff, freelancers", demand_score: 96, avg_price: "₦5,000 – ₦25,000" },
+        { title: "Salary Budget Systems", category: "Personal Finance", audience: "Job earners, gig workers", demand_score: 94, avg_price: "₦3,000 – ₦12,000" }
+      ];
+      var campaigns = [], pings = [];
 
-    function byId(id) { return document.getElementById(id); }
-    function setText(id, v) { var el 
+      function byId(id) { return document.getElementById(id); }
+      function setText(id, v) { var el = byId(id); if (el) el.textContent = String(v); }
+      function setVal(id, v) { var el = byId(id); if (el) el.value = String(
