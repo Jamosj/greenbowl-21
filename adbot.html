@@ -852,5 +852,50 @@
   });
 })();
   </script>
+  <script>
+(function(){
+  var A = window.ADBOT; if (!A) return;
+  var SB_URL = "https://bffzgtloidanlqizalty.supabase.co";
+
+  function readKey() {
+    return window.SUPABASE_ANON_KEY || A.anonKey || localStorage.getItem("sb_anon_key") || "";
+  }
+
+  function renderNiches(rows) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    A.niches = rows.slice(0, 15);
+    var ng = A.byId("nicheGrid");
+    if (ng) {
+      ng.innerHTML = A.niches.map(function(n, i) {
+        return '<div class="subcard"><div class="card-head"><strong>' + A.esc(n.title) +
+          '</strong><button type="button" class="btn btn-gold" data-action="use-niche-ebook" data-nidx="' + i +
+          '">Send to eBook</button></div><div class="muted">' +
+          A.esc(n.category || "Live") + " &bull; " + A.esc(n.source || "Supabase") +
+          "</div></div>";
+      }).join("");
+    }
+    A.setText("adminStatus", "Loaded " + rows.length + " rows from niche_opportunities.");
+  }
+
+  document.addEventListener("click", function(e) {
+    var el = e.target;
+    while (el && el !== document) {
+      if (el.getAttribute && el.getAttribute("data-action") === "refresh-niches") {
+        var key = readKey();
+        if (!key) return;
+        e.stopImmediatePropagation();
+        fetch(SB_URL + "/rest/v1/niche_opportunities?select=title,category,audience,avg_price,demand_score,source,source_url,fetched_at&order=fetched_at.desc&limit=15", {
+          headers: { "apikey": key, "Authorization": "Bearer " + key }
+        })
+          .then(function(r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(renderNiches)
+          .catch(function() {});
+        return;
+      }
+      el = el.parentNode;
+    }
+  }, true);
+})();
+  </script>
 </body>
 </html>
