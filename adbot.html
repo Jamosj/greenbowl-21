@@ -3,282 +3,264 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mesxent AdBot OS — Multi-Niche AI, Affiliate &amp; VestaScan Hub</title>
+  <title>AGRND Network &amp; Mesxent AdBot OS</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f1713;
-      --surface: #16221c;
-      --card: #1c2c24;
-      --ink: #ecf5f0;
-      --muted: #9cb5a7;
-      --green: #198754;
-      --gold: #f59e0b;
-      --blue: #0ba4db;
-      --purple: #8b5cf6;
-      --border: #2a4035;
+      --bg:#08100c; --surface:#111d16; --card:#17281f; --ink:#f0f9f4;
+      --muted:#95b3a2; --gold:#f59e0b; --green:#198754; --blue:#0ba4db;
+      --purple:#8b5cf6; --border:#253d30;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 12px;
-      line-height: 1.5;
-    }
-    .wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .topbar {
-      background: linear-gradient(135deg, #0f5c34, #13221a 55%, #4c1d95);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .topbar h1 { font-size: 20px; }
-    .topbar small { color: #ccebd9; display: block; font-size: 12px; }
-    .pill {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .stat-box small { color: var(--muted); font-size: 11px; display: block; }
-    .stat-box strong { font-size: 20px; color: var(--gold); display: block; margin-top: 2px; }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .panel h2 { font-size: 16px; color: var(--gold); border-left: 3px solid var(--green); padding-left: 8px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .score {
-      background: var(--green);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .score-purple { background: var(--purple); }
-    .muted { color: var(--muted); font-size: 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select, textarea {
-      width: 100%;
-      background: #0f1713;
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 13px;
-    }
-    textarea { min-height: 90px; resize: vertical; }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 13px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-gold { background: var(--gold); color: #111; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-dark { background: #263830; color: var(--ink); }
-    .status { font-size: 12px; color: #7dd3fc; min-height: 18px; }
-    .outline-box {
-      background: #0b120e;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      white-space: pre-line;
-      min-height: 120px;
-    }
-    .bar-bg { width: 100%; height: 10px; background: #0b120e; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--purple)); width: 0.5%; }
-    .hidden { display: none; }
-    .footer { text-align: center; font-size: 12px; color: var(--muted); padding: 8px 0 14px; }
-    .footer a { color: var(--gold); text-decoration: none; font-weight: 700; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:12px; }
+    .wrap { max-width:1060px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .topbar { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:16px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar h1 { font-size:20px; }
+    .topbar small { color:#ccebd9; display:block; font-size:12px; }
+    .hero { background:linear-gradient(135deg,#0c4a2b,#111d16 55%,#4c1d95); border:1px solid var(--border); border-radius:18px; padding:22px; text-align:center; position:relative; }
+    .badge { display:inline-block; background:var(--gold); color:#111; font-size:11px; font-weight:800; padding:4px 10px; border-radius:999px; margin-bottom:8px; text-transform:uppercase; }
+    .hero h1 { font-size:24px; line-height:1.25; }
+    .hero p { color:#d2ebd9; font-size:14px; margin-top:8px; max-width:700px; margin-inline:auto; }
+    .offer-box { background:rgba(245,158,11,0.12); border:1px solid var(--gold); border-radius:12px; padding:12px; margin-top:14px; font-size:13px; color:#fef3c7; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+    .card, .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:15px; display:flex; flex-direction:column; gap:10px; }
+    .panel h2 { font-size:16px; color:var(--gold); border-left:3px solid var(--green); padding-left:8px; }
+    .subcard { background:#0d1912; border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .score { background:var(--green); color:#fff; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+    .score-purple { background:var(--purple); }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab-btn { border:1px solid var(--border); background:var(--surface); color:var(--muted); padding:9px 14px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
+    .tab-btn.active { background:var(--gold); color:#111; border-color:var(--gold); }
+    input, textarea, select { width:100%; background:#0b140f; color:var(--ink); border:1px solid var(--border); border-radius:9px; padding:10px; font-size:13px; }
+    textarea { min-height:78px; resize:vertical; }
+    .btn { border:none; border-radius:9px; padding:10px 14px; font-weight:800; font-size:12px; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; }
+    .btn-gold { background:var(--gold); color:#111; }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-purple { background:var(--purple); color:#fff; }
+    .btn-dark { background:#23382c; color:var(--ink); }
+    .stat { background:#0c1711; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+    .stat small { color:var(--muted); font-size:11px; display:block; }
+    .stat strong { color:var(--gold); font-size:20px; display:block; }
+    .ad-box { background:#0a140f; border:1px dashed var(--gold); border-radius:12px; padding:13px; text-align:center; }
+    .outline-box { background:#0b120e; border:1px dashed var(--border); border-radius:10px; padding:12px; font-size:13px; white-space:pre-line; min-height:100px; }
+    .muted { color:var(--muted); font-size:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .status { font-size:12px; color:#7dd3fc; min-height:18px; }
+    .hidden { display:none !important; }
+    .admin-btn-corner { position:absolute; top:14px; right:14px; background:rgba(255,255,255,0.1); border:1px solid var(--border); color:#e2e8f0; }
+    .login-box { max-width:420px; margin:30px auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="topbar">
-      <div>
-        <h1>Mesxent AdBot OS</h1>
-        <small>Global Niche Radar &bull; eBook Builder &bull; Affiliate Router &bull; VestaScan Proof-of-Expression</small>
-      </div>
-      <div class="row">
-        <span class="pill" id="syncBadge">Radar Ready</span>
-        <a class="btn btn-dark" href="index.html" style="text-decoration:none;">Storefront</a>
-        <a class="btn btn-dark" href="admin.html" style="text-decoration:none;">Admin</a>
-      </div>
-    </div>
-
-    <div class="tabs" id="mainTabs">
-      <button type="button" class="tab-btn active" data-tab="radar">1. Global Niche Radar</button>
-      <button type="button" class="tab-btn" data-tab="ebook">2. eBook Builder</button>
-      <button type="button" class="tab-btn" data-tab="campaigns">3. Affiliate &amp; AdBot</button>
-      <button type="button" class="tab-btn" data-tab="vestascan">4. VestaScan Ledger</button>
-    </div>
-
-    <div id="statusLine" class="status"></div>
-
-    <!-- TAB 1: GLOBAL NICHE RADAR -->
-    <div id="tab-radar" class="panel">
-      <h2>High-Demand Global Niches (65% Job Earners &amp; Everyday Buyers)</h2>
-      <div class="row">
-        <button type="button" class="btn btn-gold" id="scanTrendsBtn">Scan &amp; Refresh Niches</button>
-        <select id="nicheFilter" style="max-width:220px;">
-          <option value="All">All Categories</option>
-          <option value="Job Earners & Career">Job Earners &amp; Career</option>
-          <option value="Personal Finance">Personal Finance</option>
-          <option value="Health & Food">Health &amp; Food</option>
-          <option value="AI & Productivity">AI &amp; Productivity</option>
-          <option value="Business & Startup">Business &amp; Startup</option>
-        </select>
-      </div>
-      <div class="grid" id="nicheGrid"></div>
-
-      <h2 style="margin-top:8px;">Add Custom Niche to Supabase</h2>
-      <div class="grid">
-        <input id="newNicheTitle" type="text" placeholder="Niche title (e.g. Shift-Worker Meal Prep Guide)" />
-        <select id="newNicheCat">
-          <option value="Job Earners & Career">Job Earners &amp; Career</option>
-          <option value="Personal Finance">Personal Finance</option>
-          <option value="Health & Food">Health &amp; Food</option>
-          <option value="AI & Productivity">AI &amp; Productivity</option>
-          <option value="Business & Startup">Business &amp; Startup</option>
-        </select>
-        <input id="newNicheAudience" type="text" placeholder="Who buys? (e.g. 9-to-5 staff, nurses)" />
-        <input id="newNichePrice" type="text" placeholder="Price point (e.g. ₦3,500 – ₦10,000)" />
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-green" id="saveNicheBtn">Save Niche to Supabase</button>
-      </div>
-    </div>
-
-    <!-- TAB 2: EBOOK BUILDER -->
-    <div id="tab-ebook" class="panel hidden">
-      <h2>Original eBook &amp; Digital Product Blueprint Generator</h2>
-      <div class="grid">
-        <input id="ebookTopic" type="text" placeholder="Topic (e.g. Paycheck Budget System for Job Earners)" />
-        <input id="ebookAudience" type="text" placeholder="Target buyer (e.g. Salary earners &amp; freelancers)" />
-        <input id="ebookPrice" type="text" placeholder="Target price (e.g. ₦5,000)" />
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-gold" id="genOutlineBtn">Generate eBook Blueprint</button>
-        <button type="button" class="btn btn-blue" id="copyOutlineBtn">Copy Blueprint</button>
-      </div>
-      <div class="outline-box" id="outlineOutput">Click "Generate eBook Blueprint" to create a complete 20-page Selar eBook outline.</div>
-    </div>
-
-    <!-- TAB 3: AFFILIATE & ADBOT ROUTER -->
-    <div id="tab-campaigns" class="panel hidden">
-      <h2>Multi-Brand Campaign &amp; Affiliate Link Router</h2>
-      <div class="grid">
-        <select id="campBrand">
-          <option value="Selar Affiliate / eBooks">Selar Affiliate / eBooks</option>
-          <option value="GreenBowl 21">GreenBowl 21</option>
-          <option value="Mesxent Global Ventures">Mesxent Global Ventures</option>
-        </select>
-        <input id="campTitle" type="text" placeholder="Campaign name (e.g. Payday Budget Guide Push)" />
-        <input id="campNiche" type="text" placeholder="Niche (e.g. Personal Finance)" />
-        <select id="campChannel">
-          <option value="WhatsApp Groups & Status">WhatsApp Groups &amp; Status</option>
-          <option value="Instagram (@greenbowlhealthybites / @mesxent)">Instagram (@greenbowlhealthybites / @mesxent)</option>
-          <option value="Facebook Groups & Live">Facebook Groups &amp; Live</option>
-          <option value="X / Twitter Threads (@MesxentV)">X / Twitter Threads (@MesxentV)</option>
-          <option value="Website / Blog Embed">Website / Blog Embed</option>
-        </select>
-        <input id="campLink" type="text" placeholder="Target link (e.g. https://selar.com/lean-startup-from-scratch-)" />
-      </div>
-      <textarea id="campCopy" placeholder="Write or auto-generate ad copy..."></textarea>
-      <div class="row">
-        <button type="button" class="btn btn-gold" id="genCopyBtn">Auto-Write Ad Copy</button>
-        <button type="button" class="btn btn-green" id="saveCampBtn">Launch &amp; Log Campaign</button>
-      </div>
-      <h2 style="margin-top:8px;">Active Campaigns</h2>
-      <div class="grid" id="campaignGrid"></div>
-    </div>
-
-    <!-- TAB 4: VESTASCAN PROOF-OF-EXPRESSION -->
-    <div id="tab-vestascan" class="panel hidden">
-      <h2>VestaScan Token &amp; Proof-of-Expression Self-Ping Ledger</h2>
-      <p class="muted">Every ad expression shown on any device sends a lightweight self-ping to Supabase. Once a batch reaches your threshold (e.g. 1,000 expressions), issue/mint that exact batch securely inside your VestaScan Portal.</p>
-
-      <div class="stats">
-        <div class="stat-box"><small>Max Token Supply</small><strong>1,000,000,000</strong></div>
-        <div class="stat-box"><small>Initial Circulating Supply</small><strong>5,000,000</strong></div>
-        <div class="stat-box"><small>Pending Self-Pings</small><strong id="pendingPings">0</strong></div>
-        <div class="stat-box"><small>Confirmed Minted Pings</small><strong id="mintedPings">0</strong></div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <strong>Mint Progress (Initial 5M / 1B Max Supply)</strong>
-          <span class="score score-purple">0.50% Minted</span>
-        </div>
-        <div class="bar-bg"><div class="bar-fill"></div></div>
-        <div class="row" style="margin-top:6px;">
-          <button type="button" class="btn btn-purple" id="pingExpressionBtn">Test Self-Ping (+1 Expression)</button>
-          <a class="btn btn-gold" href="https://vestascan.com/" target="_blank" rel="noopener" style="text-decoration:none;">Open VestaScan Portal</a>
+    <!-- 1. PUBLIC END-USER LANDING + GODFATHER OFFER -->
+    <div id="publicLanding">
+      <div class="hero">
+        <button type="button" class="btn admin-btn-corner" id="openAdminGateBtn">Open Admin Portal</button>
+        <span class="badge">Phase 1 &bull; 5,000,000 AGRND Early Supply</span>
+        <h1>The World's First Agro-Revenue Node (AGRND)</h1>
+        <p>Backed by real agribusiness operations at Mesxent Global Ventures (RC: 8916513) and a global Proof-of-Expression AdBot network. Verify your email, activate your device node, share agribusiness insights, play arcade games, and earn AGRND credits daily.</p>
+        <div class="offer-box">
+          <strong>Founding Node Godfather Offer:</strong> Early verified pioneers lock in Phase 1 mining rates (up to <strong>10 AGRND/day</strong> per device) plus bonus rewards for every verified post, engagement, and arcade session before we move toward exchange liquidity.
         </div>
       </div>
 
-      <h2>Record Completed VestaScan Mint Batch</h2>
-      <div class="grid">
-        <input id="txUrlInput" type="text" placeholder="Paste VestaScan / Polygonscan TX URL after minting batch" />
-        <button type="button" class="btn btn-green" id="confirmBatchBtn">Mark Pending Expressions as Minted</button>
-      </div>
+      <div class="grid" style="margin-top:12px;">
+        <div class="card">
+          <h3>Create Account (Email Verification)</h3>
+          <input id="signupEmail" type="email" placeholder="Your Email Address" />
+          <input id="signupPass" type="password" placeholder="Create Password (min 6 chars)" />
+          <button type="button" class="btn btn-gold" id="signupBtn">Sign Up &amp; Verify Email</button>
+          <p class="muted">We'll send a verification link to your email before unlocking mining &amp; wallet binding.</p>
+        </div>
 
-      <h2>Recent Self-Ping Expressions</h2>
-      <div class="grid" id="pingGrid"></div>
+        <div class="card">
+          <h3>Pioneer Login</h3>
+          <input id="loginEmail" type="email" placeholder="Verified Email Address" />
+          <input id="loginPass" type="password" placeholder="Your Password" />
+          <button type="button" class="btn btn-green" id="loginBtn">Login to My AGRND Node</button>
+          <div class="status" id="authStatus"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="footer">
-      Mesxent AdBot OS &bull; Supabase + VestaScan Hybrid Architecture &bull;
-      <a href="index.html">GreenBowl 21 Storefront</a>
+    <!-- 2. ADMIN LOGIN GATE (Hidden until "Open Admin Portal" is clicked) -->
+    <div id="adminGate" class="login-box hidden">
+      <h2>Admin Sign In — AdBot &amp; AGRND Factory</h2>
+      <p class="muted">Authorized Mesxent Global Ventures administrators only.</p>
+      <input id="gateEmail" type="email" placeholder="Admin email" />
+      <input id="gatePass" type="password" placeholder="Password" />
+      <button type="button" class="btn btn-green" id="gateLoginBtn">Sign In to Command Center</button>
+      <button type="button" class="btn btn-dark" id="backToPublicBtn">&larr; Back to Pioneer Page</button>
+      <div class="status" id="gateStatus"></div>
+    </div>
+
+    <!-- 3. END-USER PIONEER DASHBOARD -->
+    <div id="userApp" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="topbar">
+        <div>
+          <h1>AGRND Pioneer Dashboard</h1>
+          <small id="userBadge">Verified Pioneer</small>
+        </div>
+        <div class="row">
+          <a class="btn btn-dark" href="index.html">GreenBowl Storefront</a>
+          <button type="button" class="btn btn-dark" id="userLogoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn user-tab active" data-utab="mine">1. Mine &amp; AdBot Node</button>
+        <button type="button" class="tab-btn user-tab" data-utab="forum">2. Social Forum (+AGRND)</button>
+        <button type="button" class="tab-btn user-tab" data-utab="arcade">3. Arcade Games</button>
+        <button type="button" class="tab-btn user-tab" data-utab="wallet">4. Wallet &amp; Community</button>
+      </div>
+      <div class="status" id="userStatus"></div>
+
+      <div id="utab-mine" class="card">
+        <div class="stats">
+          <div class="stat"><small>Today's Mined</small><strong id="todayEarned">0.00</strong></div>
+          <div class="stat"><small>Daily Device Cap</small><strong id="capShow">10 AGRND</strong></div>
+          <div class="stat"><small>Ads Distributed</small><strong id="adsShared">0</strong></div>
+          <div class="stat"><small>Node Status</small><strong id="nodeStatus" style="color:#4ade80;">Ready</strong></div>
+        </div>
+        <button type="button" class="btn btn-purple" id="toggleMineBtn">Activate Device AdBot &amp; Start Mining</button>
+        <div class="ad-box" id="adSlot"><strong>Live Network Ad Expression</strong><p class="muted">Loading live campaigns...</p></div>
+      </div>
+
+      <div id="utab-forum" class="card hidden">
+        <h3>Agribusiness &amp; Opportunity Forum</h3>
+        <select id="postCat">
+          <option value="Agribusiness">Agribusiness &amp; Farming</option>
+          <option value="Market Opportunity">Market &amp; Trade Opportunity</option>
+          <option value="GreenBowl & Food">GreenBowl &amp; Food Tech</option>
+          <option value="Web3 & AGRND">Web3, Pi &amp; AGRND Network</option>
+        </select>
+        <textarea id="postContent" placeholder="Write something valuable for the community..."></textarea>
+        <button type="button" class="btn btn-gold" id="submitPostBtn">Publish Post (+1.0 AGRND)</button>
+        <div id="forumFeed" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div id="utab-arcade" class="card hidden">
+        <h3>AGRND Play-to-Mint Arcade Hub</h3>
+        <div class="subcard">
+          <strong>Agro Harvest Clicker (Quick Session)</strong>
+          <span class="muted">Tap to harvest crops and log a verified proof-of-play session (+1.0 AGRND).</span>
+          <button type="button" class="btn btn-green" id="playTapBtn" style="max-width:240px;">Tap Harvest (<span id="tapScore">0</span>/10)</button>
+        </div>
+      </div>
+
+      <div id="utab-wallet" class="card hidden">
+        <h3>Bind Polygon Wallet &amp; Community Channels</h3>
+        <input id="walletInput" type="text" placeholder="Your Polygon Wallet Address (0x...)" />
+        <button type="button" class="btn btn-green" id="saveWalletBtn" style="max-width:240px;">Save Wallet Address</button>
+        <div class="row">
+          <a class="btn btn-gold" href="https://polygonscan.com/address/0xfa63a4c157da9b4889227408fc6a5c0ad7e83b77" target="_blank" rel="noopener">View AGRND Contract</a>
+          <a class="btn btn-dark" href="https://www.mesxentventureglobal.com.ng" target="_blank" rel="noopener">Mesxent Official Site</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ADMIN COMMAND CENTER (PROTOTYPE 2 + CAMPAIGNS + VESTASCAN) -->
+    <div id="adminApp" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="topbar">
+        <div>
+          <h1>Mesxent AdBot OS &amp; AGRND Admin</h1>
+          <small id="adminEmailLabel">Admin</small>
+        </div>
+        <div class="row">
+          <a class="btn btn-gold" href="admin.html">GreenBowl Admin</a>
+          <button type="button" class="btn btn-purple" id="switchToUserViewBtn">View User Dashboard</button>
+          <a class="btn btn-dark" href="index.html">Storefront</a>
+          <button type="button" class="btn btn-dark" id="adminLogoutBtn">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn admin-tab active" data-atab="radar">1. Global Niche Radar</button>
+        <button type="button" class="tab-btn admin-tab" data-atab="ebook">2. eBook Builder</button>
+        <button type="button" class="tab-btn admin-tab" data-atab="campaigns">3. Affiliate &amp; AdBot</button>
+        <button type="button" class="tab-btn admin-tab" data-atab="vestascan">4. VestaScan Ledger</button>
+      </div>
+      <div class="status" id="adminStatus"></div>
+
+      <div id="atab-radar" class="panel">
+        <h2>High-Demand Global Niches</h2>
+        <div class="row">
+          <button type="button" class="btn btn-gold" id="scanTrendsBtn">Refresh Niches</button>
+          <select id="nicheFilter" style="max-width:220px;">
+            <option value="All">All Categories</option>
+            <option value="Job Earners & Career">Job Earners &amp; Career</option>
+            <option value="Personal Finance">Personal Finance</option>
+            <option value="Health & Food">Health &amp; Food</option>
+            <option value="AI & Productivity">AI &amp; Productivity</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+          </select>
+        </div>
+        <div class="grid" id="nicheGrid"></div>
+        <h2>Add Custom Niche</h2>
+        <div class="grid">
+          <input id="newNicheTitle" type="text" placeholder="Niche title" />
+          <select id="newNicheCat">
+            <option value="Job Earners & Career">Job Earners &amp; Career</option>
+            <option value="Personal Finance">Personal Finance</option>
+            <option value="Health & Food">Health &amp; Food</option>
+            <option value="AI & Productivity">AI &amp; Productivity</option>
+            <option value="Business & Startup">Business &amp; Startup</option>
+          </select>
+          <input id="newNicheAudience" type="text" placeholder="Who buys?" />
+          <input id="newNichePrice" type="text" placeholder="Price point" />
+        </div>
+        <button type="button" class="btn btn-green" id="saveNicheBtn" style="max-width:180px;">Save Niche</button>
+      </div>
+
+      <div id="atab-ebook" class="panel hidden">
+        <h2>eBook &amp; Digital Product Blueprint Generator</h2>
+        <div class="grid">
+          <input id="ebookTopic" type="text" placeholder="Topic" />
+          <input id="ebookAudience" type="text" placeholder="Target buyer" />
+          <input id="ebookPrice" type="text" placeholder="Target price" />
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-gold" id="genOutlineBtn">Generate Blueprint</button>
+          <button type="button" class="btn btn-blue" id="copyOutlineBtn">Copy Blueprint</button>
+        </div>
+        <div class="outline-box" id="outlineOutput">Click "Generate Blueprint" to create a 20-page outline.</div>
+      </div>
+
+      <div id="atab-campaigns" class="panel hidden">
+        <h2>Publish Campaigns Live to All User Devices</h2>
+        <div class="grid">
+          <select id="campBrand">
+            <option value="GreenBowl 21">GreenBowl 21</option>
+            <option value="Mesxent Global Ventures">Mesxent Global Ventures</option>
+            <option value="Selar Affiliate / eBooks">Selar Affiliate / eBooks</option>
+          </select>
+          <input id="campTitle" type="text" placeholder="Campaign headline" />
+          <input id="campNiche" type="text" placeholder="Niche" />
+          <input id="campLink" type="text" placeholder="Target URL" />
+        </div>
+        <textarea id="campCopy" placeholder="Ad copy..."></textarea>
+        <button type="button" class="btn btn-green" id="saveCampBtn" style="max-width:250px;">Publish Live to User Nodes</button>
+        <div class="grid" id="campaignGrid"></div>
+      </div>
+
+      <div id="atab-vestascan" class="panel hidden">
+        <h2>VestaScan Proof-of-Expression &amp; Mint Batch Ledger</h2>
+        <div class="stats">
+          <div class="stat"><small>Hard Cap</small><strong>1,000,000,000</strong></div>
+          <div class="stat"><small>Phase 1 Supply</small><strong>5,000,000</strong></div>
+          <div class="stat"><small>Pending Pings</small><strong id="pendingPings">0</strong></div>
+          <div class="stat"><small>Minted Pings</small><strong id="mintedPings">0</strong></div>
+        </div>
+        <div class="grid">
+          <input id="txUrlInput" type="text" placeholder="Paste PolygonScan / VestaScan TX URL" />
+          <button type="button" class="btn btn-green" id="confirmBatchBtn">Mark Pending as Minted</button>
+        </div>
+        <div class="grid" id="pingGrid"></div>
+      </div>
     </div>
   </div>
 
@@ -286,105 +268,48 @@
     (function () {
       var SUPABASE_URL = "https://bffzgtloidanlqizalty.supabase.co";
       var SUPABASE_ANON_KEY = "sb_publishable_laCBEwCIQ2cXnErxgZqVgg_OfvW48C7";
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-      var DEFAULT_NICHES = [
-        { title: "AI Workflow & Time-Saving Playbooks", category: "AI & Productivity", audience: "9-to-5 office workers, freelancers", demand_score: 96, avg_price: "₦5,000 – ₦25,000", offer_angle: "Save 5–10 hrs/week with ready-made prompts.", distribution_channel: "X/Twitter, LinkedIn, WhatsApp" },
-        { title: "Salary & Irregular-Income Budget Systems", category: "Personal Finance", audience: "Job earners, gig workers, professionals", demand_score: 94, avg_price: "₦3,000 – ₦12,000", offer_angle: "Stretch every paycheck & build savings.", distribution_channel: "Facebook, Instagram, WhatsApp" },
-        { title: "Certification & Career-Switch Study Packs", category: "Job Earners & Career", audience: "Job seekers, upskillers, students", demand_score: 91, avg_price: "₦4,500 – ₦20,000", offer_angle: "Fast-track exam roadmap & cheat sheets.", distribution_channel: "Campus hubs, Telegram/WhatsApp" },
-        { title: "Quick Healthy Meal Prep & Sleep Resets", category: "Health & Food", audience: "Busy workers, shift staff, students", demand_score: 89, avg_price: "₦2,500 – ₦10,000", offer_angle: "Tie into GreenBowl 21 bowls & bites.", distribution_channel: "Instagram @greenbowlhealthybites" },
-        { title: "Small Business Ops & Lean Startup Kit", category: "Business & Startup", audience: "Aspiring founders, SME owners", demand_score: 86, avg_price: "₦5,000 – ₦15,000", offer_angle: "Promote your Selar Lean Strategy book.", distribution_channel: "Facebook Live, Selar affiliates" }
-      ];
+      var currentUser = null, adsList = [{ brand:"GreenBowl 21", title:"Fresh Healthy Bowls & Drinks", target_link:"index.html" }];
+      var adIdx = 0, mineTimer = null, dailyCap = 10, earnedToday = 0, adsShared = 0, tapScore = 0;
+      var niches = [
+        { title:"AI Workflow Playbooks", category:"AI & Productivity", audience:"9-to-5 staff, freelancers", demand_score:96, avg_price:"₦5,000 – ₦25,000" },
+        { title:"Salary Budget Systems", category:"Personal Finance", audience:"Job earners, gig workers", demand_score:94, avg_price:"₦3,000 – ₦12,000" }
+      ], campaigns = [], pings = [];
 
-      var niches = DEFAULT_NICHES.slice();
-      var campaigns = [];
-      var pings = [];
-
-      function setStatus(m) { var e = document.getElementById("statusLine"); if (e) e.textContent = m; }
-      function setBadge(m) { var e = document.getElementById("syncBadge"); if (e) e.textContent = m; }
-      function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-
-      function renderNiches() {
-        var grid = document.getElementById("nicheGrid");
-        var filter = document.getElementById("nicheFilter").value;
-        var html = "";
-        for (var i = 0; i < niches.length; i++) {
-          var n = niches[i];
-          if (filter !== "All" && n.category !== filter) continue;
-          html += '<div class="card"><div class="card-head"><strong>' + esc(n.title) + '</strong><span class="score">' + (n.demand_score || 85) + '/100</span></div>' +
-            '<span class="muted">' + esc(n.category) + ' &bull; ' + esc(n.avg_price) + '</span>' +
-            '<p style="font-size:13px;"><strong>Buyers:</strong> ' + esc(n.audience) + '</p>' +
-            '<p class="muted">' + esc(n.offer_angle || "") + '</p>' +
-            '<div class="row"><button type="button" class="btn btn-dark use-niche-btn" data-idx="' + i + '">Send to eBook Builder</button></div></div>';
-        }
-        grid.innerHTML = html || '<div class="card"><span class="muted">No niches found.</span></div>';
+      function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+      function showOnly(id) {
+        ["publicLanding","adminGate","userApp","adminApp"].forEach(function (sec) {
+          document.getElementById(sec).classList.toggle("hidden", sec !== id);
+        });
       }
 
-      function renderCampaigns() {
-        var grid = document.getElementById("campaignGrid");
-        if (!campaigns.length) { grid.innerHTML = '<div class="card"><span class="muted">No campaigns logged yet.</span></div>'; return; }
-        var html = "";
-        for (var i = 0; i < campaigns.length; i++) {
-          var c = campaigns[i];
-          html += '<div class="card"><div class="card-head"><strong>' + esc(c.title) + '</strong><span class="score">' + esc(c.brand) + '</span></div>' +
-            '<span class="muted">' + esc(c.niche) + ' &bull; ' + esc(c.channel) + '</span>' +
-            '<p style="font-size:12px;">' + esc(c.copy_text) + '</p>' +
-            (c.target_link ? '<a class="btn btn-blue" style="text-decoration:none;width:fit-content;" href="' + esc(c.target_link) + '" target="_blank" rel="noopener">Open Link</a>' : '') + '</div>';
-        }
-        grid.innerHTML = html;
-      }
-
-      function renderPings() {
-        var pend = 0, mint = 0, html = "";
-        for (var i = 0; i < pings.length; i++) {
-          var p = pings[i];
-          if (p.mint_batch_status === "minted_on_vestascan") mint++; else pend++;
-          if (i < 9) {
-            html += '<div class="card"><div class="card-head"><strong>' + esc(p.brand) + '</strong>' +
-              '<span class="score ' + (p.mint_batch_status === "minted_on_vestascan" ? "" : "score-purple") + '">' + esc(p.mint_batch_status) + '</span></div>' +
-              '<span class="muted">' + esc(p.expression_type || "impression") + ' &bull; ' + esc(p.page_source || "web") + '</span>' +
-              (p.vestascan_tx_url ? '<a class="btn btn-blue" style="text-decoration:none;width:fit-content;" href="' + esc(p.vestascan_tx_url) + '" target="_blank" rel="noopener">View TX</a>' : '') + '</div>';
-          }
-        }
-        document.getElementById("pendingPings").textContent = String(pend);
-        document.getElementById("mintedPings").textContent = String(mint);
-        document.getElementById("pingGrid").innerHTML = html || '<div class="card"><span class="muted">No self-pings recorded yet.</span></div>';
-      }
-
-      function loadAll() {
-        var h = { apikey: SUPABASE_ANON_KEY };
-        fetch(SUPABASE_URL + "/rest/v1/niche_opportunities?select=*&order=created_at.desc", { headers: h })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (rows) { if (Array.isArray(rows) && rows.length) { niches = rows.concat(DEFAULT_NICHES); setBadge("Supabase Synced"); renderNiches(); } }).catch(function () {});
-        fetch(SUPABASE_URL + "/rest/v1/adbot_campaigns?select=*&order=created_at.desc", { headers: h })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (rows) { if (Array.isArray(rows)) { campaigns = rows; setBadge("Supabase Synced"); renderCampaigns(); } }).catch(function () {});
-        fetch(SUPABASE_URL + "/rest/v1/ad_impressions?select=*&order=created_at.desc&limit=100", { headers: h })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (rows) { if (Array.isArray(rows)) { pings = rows; setBadge("Supabase Synced"); renderPings(); } }).catch(function () {});
-      }
-
-      document.addEventListener("click", function (e) {
-        var t = e.target; if (!t) return;
-        var tab = t.closest ? t.closest(".tab-btn") : null;
-        if (tab) {
-          var target = tab.getAttribute("data-tab");
-          var btns = document.querySelectorAll(".tab-btn");
-          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("active", btns[i] === tab);
-          ["radar", "ebook", "campaigns", "vestascan"].forEach(function (id) {
-            document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
-          });
-          return;
-        }
-        var useBtn = t.closest ? t.closest(".use-niche-btn") : null;
-        if (useBtn) {
-          var item = niches[Number(useBtn.getAttribute("data-idx"))];
-          if (item) {
-            document.getElementById("ebookTopic").value = item.title;
-            document.getElementById("ebookAudience").value = item.audience;
-            document.getElementById("ebookPrice").value = item.avg_price || "₦5,000";
-            document.querySelector('[data-tab="ebook"]').click();
-          }
-        }
+      document.getElementById("openAdminGateBtn").addEventListener("click", function () { showOnly("adminGate"); });
+      document.getElementById("backToPublicBtn").addEventListener("click", function () { showOnly("publicLanding"); });
+      document.getElementById("switchToUserViewBtn").addEventListener("click", function () {
+        if (currentUser) openUserDash(currentUser);
       });
 
-      document.getElementById("nicheFilter").addEventListener("change", renderNi
+      function loadAds() {
+        sb.from("adbot_campaigns").select("*").eq("status","active").limit(20).then(function (r) { if (r.data && r.data.length) adsList = r.data; });
+      }
+      function loadForum() {
+        sb.from("agrnd_forum_posts").select("*").order("created_at",{ ascending:false }).limit(20).then(function (r) {
+          var feed = document.getElementById("forumFeed");
+          if (!r.data || !r.data.length) { feed.innerHTML = '<span class="muted">No posts yet. Be the first!</span>'; return; }
+          feed.innerHTML = r.data.map(function (p) {
+            return '<div class="subcard"><div class="row" style="justify-content:space-between;"><strong>' + esc(p.author_name) + '</strong><span class="muted">' + esc(p.category) + '</span></div><p style="font-size:13px;">' + esc(p.content) + '</p></div>';
+          }).join("");
+        });
+      }
+      function renderAdminData() {
+        var f = document.getElementById("nicheFilter").value;
+        document.getElementById("nicheGrid").innerHTML = niches.filter(function (n) { return f==="All" || n.category===f; }).map(function (n) {
+          return '<div class="subcard"><div class="card-head"><strong>' + esc(n.title) + '</strong><span class="score">' + (n.demand_score||88) + '/100</span></div><span class="muted">' + esc(n.category) + ' &bull; ' + esc(n.avg_price) + '</span></div>';
+        }).join("");
+        document.getElementById("campaignGrid").innerHTML = campaigns.map(function (c) {
+          return '<div class="subcard"><strong>' + esc(c.title) + '</strong><span class="muted">' + esc(c.brand) + '</span></div>';
+        }).join("");
+        var pend=0, mint=0;
+        var pHtml = pings.map(function (p,i) {
+          if (p.m
